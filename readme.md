@@ -84,7 +84,7 @@ Increasing the board size will exponentially increase the difficulty of the solv
 solve times will increase quickly if the board size is changed. For example, on my machine
 solving the 7x6 board takes 3 seconds while the 7x9 takes ~16 hours.
 
-Compiling will generate five executables:
+Compiling will generate six executables:
 1. **c4**: Solves a single position then prints the result and search statistics. Used
 to generate the tables above.
 2. **play**: Interactive program to play against the solver.
@@ -92,6 +92,23 @@ to generate the tables above.
 with independently verified scores.
 4. **book**: Generates an opening book by solving all positions up to a set depth.
 5. **random**: Generates random games for testing and benchmarking.
+6. **benchmark**: Measures a single position and validates its score and best move.
+
+The native **benchmark** driver
+accepts a sequence of zero-based column digits (boards up to 10 columns) and an
+expected strong score from the side to move. It reports a cold solve followed by
+a warm solve, then checks that the returned legal move achieves that score.
+Run each repetition in a fresh process for a cold table:
+
+```
+cmake --preset optimise -DNUM_THREADS=1 -DNUM_TABLE_ENTRIES=8388617
+cmake --build --preset optimise --target benchmark
+out/optimise/benchmark 02601 3
+```
+
+Keep the board, compiler flags, thread count, table size and book settings the
+same when comparing builds. Measure memory and CPU time externally, e.g. with
+`/usr/bin/time -v` on Linux.
 
 ### Web UI builds
 
