@@ -29,6 +29,12 @@ inline constexpr int BOARD_HEIGHT = 6;
 //     perfect play. Slower than a weak solution, and requires more memory.
 inline constexpr bool STRONG_SOLVES_ENABLED = true;
 
+#ifdef C4_ODD_HEIGHT_PAIRING
+inline constexpr bool ODD_HEIGHT_PAIRING = true;
+#else
+inline constexpr bool ODD_HEIGHT_PAIRING = false;
+#endif
+
 // Number of search threads. If 0, the number concurrent threads available on the machine is used.
 // Can be overridden at build time by defining C4_NUM_THREADS (see the NUM_THREADS CMake option).
 #ifdef C4_NUM_THREADS

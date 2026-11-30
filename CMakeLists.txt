@@ -20,6 +20,8 @@ set(BOARD_WIDTH "" CACHE STRING "Override BOARD_WIDTH in settings.h")
 set(BOARD_HEIGHT "" CACHE STRING "Override BOARD_HEIGHT in settings.h")
 set(NUM_THREADS "" CACHE STRING "Override NUM_THREADS in settings.h")
 set(NUM_TABLE_ENTRIES "" CACHE STRING "Override NUM_TABLE_ENTRIES in settings.h")
+option(ODD_HEIGHT_PAIRING "Extend the reply-pair upper bound to odd heights" OFF)
+option(PROFILE_PAIRING "Time and count reply-pair evaluations (perturbs timing)" OFF)
 
 # WASM-only options. EXPORT_NAME scopes each build into its own module factory so
 # several board sizes can be loaded by one page without clashing globals.
@@ -28,6 +30,12 @@ set(WASM_INITIAL_MEMORY "1500053504" CACHE STRING "Initial WASM memory in bytes;
 
 # Collect the settings.h overrides which were set.
 set(SETTINGS_OVERRIDES "")
+if (ODD_HEIGHT_PAIRING)
+    list(APPEND SETTINGS_OVERRIDES C4_ODD_HEIGHT_PAIRING)
+endif()
+if (PROFILE_PAIRING)
+    list(APPEND SETTINGS_OVERRIDES C4_PROFILE_PAIRING)
+endif()
 if (BOARD_WIDTH)
     list(APPEND SETTINGS_OVERRIDES "C4_BOARD_WIDTH=${BOARD_WIDTH}")
 endif()
@@ -76,6 +84,7 @@ add_executable(c4 "${CMAKE_SOURCE_DIR}/src/c4.cpp")
 add_executable(play "${CMAKE_SOURCE_DIR}/src/play.cpp")
 add_executable(random "${CMAKE_SOURCE_DIR}/src/random.cpp")
 add_executable(test ${TSTS})
+add_executable(pairing_probe EXCLUDE_FROM_ALL "${CMAKE_SOURCE_DIR}/research/pairing/probe.cpp")
 
 # All executables need to be linked with the solver lib.
 add_library(solver OBJECT ${SRCS})
@@ -85,6 +94,7 @@ target_link_libraries(c4 PRIVATE solver)
 target_link_libraries(play PRIVATE solver)
 target_link_libraries(random PRIVATE solver)
 target_link_libraries(test PRIVATE solver)
+target_link_libraries(pairing_probe PRIVATE solver)
 
 # Add compiler settings depending on target machine and $MODE.
 if (MSVC)

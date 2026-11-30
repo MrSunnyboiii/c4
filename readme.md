@@ -80,6 +80,10 @@ $ cmake --preset optimise -DBOARD_WIDTH=7 -DBOARD_HEIGHT=5
 $ cmake --build --preset optimise
 ```
 
+For odd-height boards, `-DODD_HEIGHT_PAIRING=ON` enables an experimental
+upper bound based on paired replies. It is off by default. See the
+[proof, counterexamples and benchmark results](research/pairing/README.md).
+
 Increasing the board size will exponentially increase the difficulty of the solve, so
 solve times will increase quickly if the board size is changed. For example, on my machine
 solving the 7x6 board takes 3 seconds while the 7x9 takes ~16 hours.

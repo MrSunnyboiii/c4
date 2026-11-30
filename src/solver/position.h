@@ -74,9 +74,10 @@ class Position {
     // Otherwise returns 0.
     board find_forced_move(board opponent_wins, board non_losing_moves) const noexcept;
 
-    // See if the opponent could force a win by playing only on even cells. If so return an upper
-    // bound on the score of the position.
-    int upper_bound_from_evens_strategy() const noexcept;
+    // On a nonterminal board with an even number of holes, bound the score by
+    // reserving the upper cells of top-aligned pairs for the replying player.
+    int upper_bound_from_pairs() const noexcept;
+    int upper_bound_from_evens_strategy() const noexcept { return upper_bound_from_pairs(); }
 
     // Returns true only if the current player is allowed to play the given move.
     bool is_move_valid(int col) const noexcept;

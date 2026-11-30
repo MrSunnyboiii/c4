@@ -375,42 +375,41 @@ board Position::find_forced_move(board opponent_wins, board non_losing_moves) co
     return 0;
 }
 
-int Position::upper_bound_from_evens_strategy() const noexcept {
-    assert((moves_played & 1) == 0);
-    assert((BOARD_HEIGHT & 1) == 0);
+int Position::upper_bound_from_pairs() const noexcept {
+    assert(((BOARD_WIDTH * BOARD_HEIGHT - moves_played) & 1) == 0);
 
     board valid_moves = (b0 | b1) + BOTTOM_ROW;
 
-    // Assume the opponent takes all remaining even cells which are not valid moves this
-    // turn, and assume the current player takes all other cells.
-    board opponent_evens = b1 | (EVEN_CELLS & ~b0 & ~valid_moves);
-    board player_odds = VALID_CELLS & ~opponent_evens;
+    // Pair empty cells down from the top. Unpaired bottom holes are playable
+    // singletons; their number is even, so a singleton can answer a singleton.
+    constexpr board upper_cells = (BOARD_HEIGHT & 1) ? ODD_CELLS : EVEN_CELLS;
+    board responder = b1 | (upper_cells & ~b0 & ~valid_moves);
+    board attacker = VALID_CELLS & ~responder;
 
-    if (has_won_in_direction<Direction::VERTICAL>(player_odds)) {
+    if (has_won_in_direction<Direction::VERTICAL>(attacker)) {
         return MAX_SCORE;
     }
 
-    board opponent_hori = has_won_in_direction<Direction::HORIZONTAL>(opponent_evens);
-    board opponent_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(opponent_evens);
-    board opponent_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(opponent_evens);
+    board opponent_hori = has_won_in_direction<Direction::HORIZONTAL>(responder);
+    board opponent_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(responder);
+    board opponent_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(responder);
 
-    board player_hori = has_won_in_direction<Direction::HORIZONTAL>(player_odds);
-    board player_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(player_odds);
-    board player_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(player_odds);
+    board player_hori = has_won_in_direction<Direction::HORIZONTAL>(attacker);
+    board player_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(attacker);
+    board player_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(attacker);
 
     constexpr board BELOW_COLUMNS = COLUMN_HEADERS + 1;
 
-    // If the current player could win horizontally below the opponent's
-    // horizontal even threat, then the evens strategy will not work.
-    // Repeat the same check for the two diagonal directions.
+    // In each column digit, subtraction sets every bit below the lowest
+    // responder anchor (all bits if none). Higher common anchors are
+    // impossible: the two masks are disjoint.
     if ((player_hori & (opponent_hori - BELOW_COLUMNS))
             || (player_neg_diag & (opponent_neg_diag - BELOW_COLUMNS))
             || (player_pos_diag & (opponent_pos_diag - BELOW_COLUMNS))) {
         return MAX_SCORE;
     }
 
-    // If neither player can win with this strategy, then the best outcome for the current
-    // player is a draw.
+    // No guaranteed alignment: the strategy rules out a win, not a loss.
     if (!opponent_hori && !opponent_neg_diag && !opponent_pos_diag) {
         return 0;
     }
@@ -421,8 +420,7 @@ int Position::upper_bound_from_evens_strategy() const noexcept {
         return Position::MIN_SCORE;
     }
 
-    // If second player can win by taking even squares, find the last move on which the second
-    // player could win horizontally.
+    // A horizontal line leaves every cell above its last stone unplayed.
     if (opponent_hori) {
         for (int row = BOARD_HEIGHT / 2; row > 1; row--) {
             if (opponent_hori & (COLUMN_HEADERS >> (2 * row - 1))) {
@@ -431,12 +429,11 @@ int Position::upper_bound_from_evens_strategy() const noexcept {
         }
     }
 
-    // If the second player cannot win horizontally, find the last move on which the second
-    // player could win diagonally.
+    // For diagonals use the highest still-empty member of any guaranteed line.
     else {
         board diag_losses = ~(b0 | b1)
-            & (find_winning_stones_in_direction<Direction::POSITIVE_DIAGONAL>(opponent_evens)
-            | find_winning_stones_in_direction<Direction::NEGATIVE_DIAGONAL>(opponent_evens));
+            & (find_winning_stones_in_direction<Direction::POSITIVE_DIAGONAL>(responder)
+            | find_winning_stones_in_direction<Direction::NEGATIVE_DIAGONAL>(responder));
 
         for (int row = 1; row <= BOARD_HEIGHT / 2; row++) {
             if (diag_losses & (COLUMN_HEADERS >> (2 * row - 1))) {
