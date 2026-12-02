@@ -518,6 +518,21 @@ static bool test_odd_height_pairing_bounds() {
 }
 
 bool all_position_tests() {
+#ifdef C4_CAPPED_PAIRING
+    auto cap_bound = [](const std::string &history) {
+        Position pos;
+        for (char c : history) pos.move(c - '0');
+        return pos.upper_bound_from_cap(pos.find_opponent_threats());
+    };
+    if constexpr (BOARD_WIDTH == 4 && BOARD_HEIGHT == 4) {
+        expect_equal("cap has no unplayed mate below", cap_bound("00102"), Position::MAX_SCORE);
+        expect_equal("attacker can win before the reply", cap_bound("000121122"), Position::MAX_SCORE);
+        expect_equal("one removed cell", cap_bound("0030022"), -1);
+    }
+    if constexpr (BOARD_WIDTH == 7 && BOARD_HEIGHT == 6 && STRONG_SOLVES_ENABLED) {
+        expect_equal("three removed cells", cap_bound("2061413544555130505606064434601"), -2);
+    }
+#endif
     run_test(test_odd_height_pairing_bounds());
     run_test(test_has_won_with_vertical());
     run_test(test_has_won_with_horizontal());

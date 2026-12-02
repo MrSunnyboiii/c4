@@ -100,6 +100,18 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept 
     assert(!node.pos.is_game_over());
     assert(!node.pos.wins_this_move(node.pos.find_player_threats()));
 
+#ifdef C4_PROFILE_PAIRING
+    // Inclusive work, also for early returns; ancestors and descendants overlap.
+    struct Subtree {
+        Stats &stats;
+        size_t bucket;
+        unsigned long long before;
+        ~Subtree() {
+            if constexpr ((BOARD_HEIGHT & 1) == 0 || ODD_HEIGHT_PAIRING)
+                stats.pair_subtree_nodes[bucket] += stats.get_num_nodes() - before;
+        }
+    } subtree{*stats, static_cast<size_t>(node.decision), stats->get_num_nodes()};
+#endif
     stats->new_node();
 
     // If another thread found the result we are looking for,
@@ -338,10 +350,13 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
             ((BOARD_WIDTH * BOARD_HEIGHT - node.pos.num_moves()) & 1) == 0) {
 #ifdef C4_PROFILE_PAIRING
         auto start = std::chrono::steady_clock::now();
-#endif
-        int bound = node.pos.upper_bound_from_pairs();
-#ifdef C4_PROFILE_PAIRING
+        int bound = node.pos.upper_bound_from_pairs(node.decision);
+        if (bound < beta)
+            node.decision = bound <= alpha ? PairDecision::cutoff : PairDecision::tightened;
+        ++stats->pair_events[static_cast<size_t>(node.decision)];
         stats->record_pairing(bound <= alpha, std::chrono::steady_clock::now() - start);
+#else
+        int bound = node.pos.upper_bound_from_pairs();
 #endif
         beta = std::min(beta, bound);
 
@@ -349,6 +364,29 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
             is_static = true;
             return beta;
         }
+    } else if constexpr ((BOARD_HEIGHT & 1) == 0 || ODD_HEIGHT_PAIRING) {
+#ifdef C4_PROFILE_PAIRING
+        ++stats->pair_events[static_cast<size_t>(PairDecision::parity)];
+#endif
+#ifdef C4_CAPPED_PAIRING
+        if (opponent_threats) {
+#ifdef C4_PROFILE_PAIRING
+            auto start = std::chrono::steady_clock::now();
+#endif
+            int bound = node.pos.upper_bound_from_cap(opponent_threats);
+#ifdef C4_PROFILE_PAIRING
+            ++stats->cap_calls;
+            stats->cap_cuts += bound <= alpha;
+            stats->cap_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - start).count();
+#endif
+            beta = std::min(beta, bound);
+            if (alpha >= beta) {
+                is_static = true;
+                return beta;
+            }
+        }
+#endif
     }
 
     // If we do not have a forced move then this position cannot be statically evaluated.

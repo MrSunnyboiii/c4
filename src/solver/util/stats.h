@@ -2,6 +2,7 @@
 #define STATS_H_
 
 #include <chrono>
+#include <array>
 #include <string>
 
 #include "../types.h"
@@ -36,12 +37,15 @@ class Stats {
     void worst_move_guessed() noexcept { num_worst_moves_guessed++; }
 
 #ifdef C4_PROFILE_PAIRING
+    using Buckets = std::array<unsigned long long, static_cast<size_t>(PairDecision::count)>;
+    Buckets pair_events{}, pair_subtree_nodes{};
     void record_pairing(bool cutoff, std::chrono::steady_clock::duration duration) noexcept {
         ++pair_calls;
         pair_cuts += cutoff;
         pair_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
     }
     unsigned long long pair_calls{0}, pair_cuts{0}, pair_ns{0};
+    unsigned long long cap_calls{0}, cap_cuts{0}, cap_ns{0};
 #endif
 
     // Lookup stats increments.
