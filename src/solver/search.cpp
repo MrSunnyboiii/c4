@@ -6,6 +6,7 @@
 #include "position.h"
 #include "settings.h"
 #include "table.h"
+#include "util/bits.h"
 
 static constexpr int INF_SCORE = 10000;
 
@@ -29,15 +30,6 @@ static NodeType get_node_type(int value, int alpha, int beta, Entry entry) {
     }
 
     return NodeType::EXACT;
-}
-
-static int count_bits(board b) {
-    int result;
-    for (result = 0; b; result++) {
-        b &= b - 1;
-    }
-
-    return result;
 }
 
 static float heuristic(const Position &pos, board opponent_threats, int col, bool is_table_move) noexcept {
