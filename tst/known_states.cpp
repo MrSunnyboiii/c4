@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../src/solver/position.h"
@@ -79,6 +80,26 @@ bool strong_test(Solver &solver, struct test_data test_data) {
                   << test_data.pos.display_board();
 
         return false;
+    }
+    return true;
+}
+
+static bool test_root_windows(Solver &solver) {
+    if constexpr (BOARD_WIDTH == 7 && BOARD_HEIGHT == 6 && STRONG_SOLVES_ENABLED) {
+        // Known midgame_L2 positions: probe out-of-range windows before the exact solve.
+        for (std::string line : {"1420165455600042 2", "6114642252502020045500 -3", "163441113020550 0"}) {
+            auto [pos, value] = read_line(line);
+            for (auto [lo, hi] : {std::pair{-7, -4}, {-1, 0}, {3, 7}, {0, 1}, {-5, 4}}) {
+                int bound = solver.solve(pos, lo, hi);
+                if (value <= lo) {
+                    expect_true("fail-low must be an upper bound", value <= bound && bound <= lo);
+                } else if (value >= hi) {
+                    expect_true("fail-high must be a lower bound", hi <= bound && bound <= value);
+                } else {
+                    expect_equal("inside the window the value must be exact", bound, value);
+                }
+            }
+        }
     }
     return true;
 }
@@ -235,6 +256,7 @@ bool test_with_file(const fs::path &file, TestType type, Solver &solver) {
 }
 
 bool all_known_states_tests(Solver &solver, bool light_mode) {
+    run_test(test_root_windows(solver));
     std::string dir_name = std::to_string(BOARD_WIDTH) + "x" + std::to_string(BOARD_HEIGHT);
     fs::path test_dir = fs::path("tst") / "data" / dir_name;
 

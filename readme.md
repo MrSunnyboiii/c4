@@ -116,6 +116,11 @@ Keep the board, compiler flags, thread count, table size and book settings the
 same when comparing builds. Measure memory and CPU time externally, e.g. with
 `/usr/bin/time -v` on Linux.
 
+`-DHORIZON_WINDOWS=ON` tests shorter win/loss horizons first in strong root
+solves. It is off by default: parent-warmed analysis improved in the native
+7x6 comparison, but cold solves did not. See the [bound audit, move
+counterexample and reproducible measurements](research/bounds/README.md).
+
 ### Web UI builds
 
 `cmake -DMODE=WASM` builds the browser (Emscripten) version of the solver as a
