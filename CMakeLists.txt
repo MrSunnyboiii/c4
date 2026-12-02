@@ -23,6 +23,7 @@ set(NUM_TABLE_ENTRIES "" CACHE STRING "Override NUM_TABLE_ENTRIES in settings.h"
 option(ODD_HEIGHT_PAIRING "Extend the reply-pair upper bound to odd heights" OFF)
 option(CAPPED_PAIRING "Try one threat-capped reply plan on odd hole counts" OFF)
 option(PROFILE_PAIRING "Time and count reply-pair evaluations (perturbs timing)" OFF)
+option(HORIZON_WINDOWS "Probe shorter win/loss horizons first in strong root solves" OFF)
 
 # WASM-only options. EXPORT_NAME scopes each build into its own module factory so
 # several board sizes can be loaded by one page without clashing globals.
@@ -31,6 +32,9 @@ set(WASM_INITIAL_MEMORY "1500053504" CACHE STRING "Initial WASM memory in bytes;
 
 # Collect the settings.h overrides which were set.
 set(SETTINGS_OVERRIDES "")
+if (HORIZON_WINDOWS)
+    list(APPEND SETTINGS_OVERRIDES C4_HORIZON_WINDOWS)
+endif()
 if (ODD_HEIGHT_PAIRING)
     list(APPEND SETTINGS_OVERRIDES C4_ODD_HEIGHT_PAIRING)
 endif()

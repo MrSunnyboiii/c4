@@ -13,6 +13,7 @@ jobs:
                     compiler: g++
                   - os: ubuntu-latest
                     compiler: clang++
+                    horizon_windows: 'ON'
                   - os: windows-latest
                     compiler: cl
 
@@ -26,6 +27,7 @@ jobs:
             run: cmake
                    -G Ninja
                    -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+                   -DHORIZON_WINDOWS=${{ matrix.horizon_windows || 'OFF' }}
                    --preset debug
         
           - name: Build

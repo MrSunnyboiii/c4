@@ -62,6 +62,18 @@ int Solver::solve(const Position &pos, int lower, int upper) {
 
     while (alpha < beta) {
         int window = std::max(score, alpha + 1);
+#ifdef C4_HORIZON_WINDOWS
+        // Large-magnitude scores have shorter proof horizons. While both signs
+        // remain possible, bisect the longer side before probing near a draw.
+        if constexpr (STRONG_SOLVES_ENABLED) {
+            int lo = alpha, hi = beta;
+            if (lo < 0 && hi > 0) {
+                if (-lo > hi) hi = 0;
+                else lo = 0;
+            }
+            window = lo + (hi - lo + 1) / 2;
+        }
+#endif
         score = pool.search(pos, window - 1, window);
 
         if (score < window) {
