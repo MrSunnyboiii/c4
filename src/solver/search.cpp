@@ -334,10 +334,16 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
         return INF_SCORE;
     }
 
-    // If the board has an even number of rows, see if the opponent could force a
-    // win by playing only on even cells.
-    if ((BOARD_HEIGHT & 1) == 0 && (node.pos.num_moves() & 1) == 0) {
-        beta = std::min(beta, node.pos.upper_bound_from_evens_strategy());
+    if (((BOARD_HEIGHT & 1) == 0 || ODD_HEIGHT_PAIRING) &&
+            ((BOARD_WIDTH * BOARD_HEIGHT - node.pos.num_moves()) & 1) == 0) {
+#ifdef C4_PROFILE_PAIRING
+        auto start = std::chrono::steady_clock::now();
+#endif
+        int bound = node.pos.upper_bound_from_pairs();
+#ifdef C4_PROFILE_PAIRING
+        stats->record_pairing(bound <= alpha, std::chrono::steady_clock::now() - start);
+#endif
+        beta = std::min(beta, bound);
 
         if (alpha >= beta) {
             is_static = true;

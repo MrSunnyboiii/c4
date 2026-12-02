@@ -35,6 +35,15 @@ class Stats {
     void best_move_guessed() noexcept { num_best_moves_guessed++; }
     void worst_move_guessed() noexcept { num_worst_moves_guessed++; }
 
+#ifdef C4_PROFILE_PAIRING
+    void record_pairing(bool cutoff, std::chrono::steady_clock::duration duration) noexcept {
+        ++pair_calls;
+        pair_cuts += cutoff;
+        pair_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
+    }
+    unsigned long long pair_calls{0}, pair_cuts{0}, pair_ns{0};
+#endif
+
     // Lookup stats increments.
     void lookup_success() noexcept { num_lookup_success++; }
     void lookup_miss() noexcept { num_lookup_miss++; }

@@ -5,6 +5,11 @@
 #include <sstream>
 
 void Stats::merge(const Stats &other) {
+#ifdef C4_PROFILE_PAIRING
+    pair_calls += other.pair_calls;
+    pair_cuts += other.pair_cuts;
+    pair_ns += other.pair_ns;
+#endif
     search_time_ms += other.search_time_ms;
     num_nodes += other.num_nodes;
     num_best_moves_guessed += other.num_best_moves_guessed;
@@ -23,6 +28,9 @@ void Stats::merge(const Stats &other) {
 }
 
 void Stats::reset() {
+#ifdef C4_PROFILE_PAIRING
+    pair_calls = pair_cuts = pair_ns = 0;
+#endif
     search_time_ms = 0;
     num_nodes = 0;
     num_best_moves_guessed = 0;

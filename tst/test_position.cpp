@@ -502,7 +502,23 @@ static bool test_find_dead_stones_returns_subset_of_dead_stones_on_random_games(
 //     return 0;
 // }
 
+static bool test_odd_height_pairing_bounds() {
+    if constexpr (BOARD_WIDTH == 4 && BOARD_HEIGHT == 5 && STRONG_SOLVES_ENABLED) {
+        auto bound = [](const std::string &history) {
+            Position pos;
+            for (char c : history) pos.move(c - '0');
+            return pos.upper_bound_from_pairs();
+        };
+        expect_equal("earlier attacker line prevents certificate", bound("001123"), Position::MAX_SCORE);
+        expect_equal("responder can prevent a win", bound("00112300"), 0);
+        expect_equal("responder wins by the last cell", bound("0011230010"), -1);
+        expect_equal("two cells must still be empty", bound("001123030011"), -2);
+    }
+    return true;
+}
+
 bool all_position_tests() {
+    run_test(test_odd_height_pairing_bounds());
     run_test(test_has_won_with_vertical());
     run_test(test_has_won_with_horizontal());
     run_test(test_has_won_with_positive_diagonal());
