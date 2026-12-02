@@ -6,6 +6,7 @@
 #include <sstream>
 
 #include "settings.h"
+#include "util/bits.h"
 
 // Represents a single direction in which a player can win.
 enum class Direction {
@@ -376,24 +377,18 @@ board Position::find_forced_move(board opponent_wins, board non_losing_moves) co
 }
 
 int Position::upper_bound_from_pairs() const noexcept {
-    assert(((BOARD_WIDTH * BOARD_HEIGHT - moves_played) & 1) == 0);
+    return evaluate_pairs<false>(nullptr);
+}
 
-    board valid_moves = (b0 | b1) + BOTTOM_ROW;
+#ifdef C4_PROFILE_PAIRING
+int Position::upper_bound_from_pairs(PairDecision &decision) const noexcept {
+    decision = PairDecision::unchanged;
+    return evaluate_pairs<true>(&decision);
+}
+#endif
 
-    // Pair empty cells down from the top. Unpaired bottom holes are playable
-    // singletons; their number is even, so a singleton can answer a singleton.
-    constexpr board upper_cells = (BOARD_HEIGHT & 1) ? ODD_CELLS : EVEN_CELLS;
-    board responder = b1 | (upper_cells & ~b0 & ~valid_moves);
-    board attacker = VALID_CELLS & ~responder;
-
-    if (has_won_in_direction<Direction::VERTICAL>(attacker)) {
-        return MAX_SCORE;
-    }
-
-    board opponent_hori = has_won_in_direction<Direction::HORIZONTAL>(responder);
-    board opponent_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(responder);
-    board opponent_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(responder);
-
+static bool unmatched_line(board attacker, board opponent_hori, board opponent_neg_diag,
+                           board opponent_pos_diag) noexcept {
     board player_hori = has_won_in_direction<Direction::HORIZONTAL>(attacker);
     board player_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(attacker);
     board player_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(attacker);
@@ -403,9 +398,56 @@ int Position::upper_bound_from_pairs() const noexcept {
     // In each column digit, subtraction sets every bit below the lowest
     // responder anchor (all bits if none). Higher common anchors are
     // impossible: the two masks are disjoint.
-    if ((player_hori & (opponent_hori - BELOW_COLUMNS))
+    return (player_hori & (opponent_hori - BELOW_COLUMNS))
             || (player_neg_diag & (opponent_neg_diag - BELOW_COLUMNS))
-            || (player_pos_diag & (opponent_pos_diag - BELOW_COLUMNS))) {
+            || (player_pos_diag & (opponent_pos_diag - BELOW_COLUMNS));
+}
+
+static constexpr board UPPER_CELLS = (BOARD_HEIGHT & 1) ? ODD_CELLS : EVEN_CELLS;
+
+#ifdef C4_CAPPED_PAIRING
+int Position::upper_bound_from_cap(board threats) const noexcept {
+    assert(((BOARD_WIDTH * BOARD_HEIGHT - moves_played) & 1) != 0);
+    board valid_moves = (b0 | b1) + BOTTOM_ROW;
+    board candidates = threats & ~UPPER_CELLS & ~valid_moves;
+    if (!candidates) return MAX_SCORE;
+
+    // Removing an odd suffix leaves an even number of holes. The cap itself
+    // becomes a reserved upper, so play cannot continue above it.
+    board cap = candidates & -candidates;
+    board suffix = COLUMN_HEADERS ^ (COLUMN_HEADERS - (cap << 1));
+    board header = COLUMN_HEADERS & suffix;
+    board column = header - (header >> BOARD_HEIGHT);
+    board active = VALID_CELLS & ~suffix;
+    board responder = b1 | ((UPPER_CELLS ^ column) & active & ~b0 & ~valid_moves);
+    // The mate just below the cap is NOT blocked: A can win on that move,
+    // before B gets to claim the cap.
+    board attacker = active & ~responder;
+    if (has_won_in_direction<Direction::VERTICAL>(attacker) ||
+        unmatched_line(attacker, has_won_in_direction<Direction::HORIZONTAL>(responder),
+                       has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(responder),
+                       has_won_in_direction<Direction::POSITIVE_DIAGONAL>(responder)))
+        return MAX_SCORE;
+    return -score_win_at(BOARD_WIDTH * BOARD_HEIGHT - count_bits(suffix & VALID_CELLS));
+}
+#endif
+
+template <bool profile>
+int Position::evaluate_pairs(PairDecision *decision) const noexcept {
+    assert(((BOARD_WIDTH * BOARD_HEIGHT - moves_played) & 1) == 0);
+    board valid_moves = (b0 | b1) + BOTTOM_ROW;
+    board responder = b1 | (UPPER_CELLS & ~b0 & ~valid_moves);
+    board attacker = VALID_CELLS & ~responder;
+    if (has_won_in_direction<Direction::VERTICAL>(attacker)) {
+        if constexpr (profile) *decision = PairDecision::vertical;
+        return MAX_SCORE;
+    }
+
+    board opponent_hori = has_won_in_direction<Direction::HORIZONTAL>(responder);
+    board opponent_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(responder);
+    board opponent_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(responder);
+    if (unmatched_line(attacker, opponent_hori, opponent_neg_diag, opponent_pos_diag)) {
+        if constexpr (profile) *decision = PairDecision::unmatched;
         return MAX_SCORE;
     }
 

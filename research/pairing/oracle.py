@@ -87,6 +87,43 @@ class Game:
             a, b = b, a | bit
         return a, b
 
+    def capped(self, a, b, shortcut=""):
+        """Scalar capped board, in the same column-then-row plan priority."""
+        used = a | b
+        decline = 1 + (self.n - 7) // 2
+        heights = [self.h] * self.w
+        cut = None
+        for x, bit in self.moves(used):
+            bottom = (bit.bit_length() - 1) // self.w
+            for y in range(bottom + (shortcut != "playable"), self.h - 1):
+                if (self.h - 1 - y) % 2 and self.won(b | self.cell(x, y)):
+                    cut = x, y
+                    break
+            if cut:
+                break
+        if cut is None:
+            return decline
+        x, y = cut
+        heights[x] = y + 1
+        excluded = sum(self.cell(x, r) for r in range(y + 1, self.h))
+        reserved = b
+        for col, bit in self.moves(used):
+            bottom = (bit.bit_length() - 1) // self.w
+            for r in range(heights[col] - 1, bottom, -2):
+                reserved |= self.cell(col, r)
+        if shortcut == "playable":
+            reserved |= self.cell(x, y)
+        wins = [l for l in self.lines if l[-1] & reserved == l[-1]]
+        for dx, dy, col, row, line in self.lines:
+            if line & (reserved | excluded):
+                continue
+            if shortcut == "ignore-support" and line & self.cell(x, y - 1):
+                continue
+            if not dx or not any((ex, ey, c) == (dx, dy, col) and r < row
+                                 for ex, ey, c, r, _ in wins):
+                return decline
+        return -(1 + excluded.bit_count() // 2)
+
     def enumerate(self, history):
         seen = set()
         stack = [(history, *self.replay(history))]
@@ -169,7 +206,35 @@ def run_probe(exe, mode, histories):
     return [s.split(",") for s in p.stdout.splitlines()]
 
 
-def validate(g, states, candidate, baseline, independent):
+def discover_cap(g, states):
+    seen = hits = 0
+    smallest = {}
+    witness = {}
+    for hist, a, b in states:
+        seen += 1
+        if (g.n - len(hist)) % 2 == 0 or g.won(b) or (a | b) == g.full:
+            continue
+        value = g.exact(a, b)
+        bound = g.capped(a, b)
+        assert value <= bound, (hist, value, bound)
+        if bound < 0:
+            hits += 1
+            item = (len(hist), hist, bound, value)
+            witness[bound] = min(witness.get(bound, item), item)
+            if value < bound:
+                smallest["exact"] = min(smallest.get("exact", item), item)
+        for shortcut in ("playable", "ignore-support"):
+            prediction = g.capped(a, b, shortcut)
+            if prediction < value:
+                item = (len(hist), hist, prediction, value)
+                smallest[shortcut] = min(smallest.get(shortcut, item), item)
+                if not any(g.won(a | bit) for _, bit in g.moves(a | b)):
+                    k = shortcut + "-no-immediate"
+                    smallest[k] = min(smallest.get(k, item), item)
+    print("states", seen, "caps", hits, "witnesses", witness, "counterexamples", smallest)
+
+
+def validate(g, states, candidate, baseline, independent, capped=False):
     rows = list(states)
     histories = [h for h, _, _ in rows]
     same = run_probe(baseline, "verify", histories)
@@ -177,7 +242,7 @@ def validate(g, states, candidate, baseline, independent):
     bounds = run_probe(candidate, "bounds", histories)
     assert len(rows) == len(same) == len(got) == len(bounds)
     outcomes = [0, 0, 0]
-    hits = 0
+    hits = cap_hits = 0
     alternatives = []
     for (h, a, b), base, result, raw in zip(rows, same, got, bounds):
         assert base[:3] == result[:3] and result[0] == raw[0] == (h or "-"), (h, base, result)
@@ -193,21 +258,26 @@ def validate(g, states, candidate, baseline, independent):
                 else:
                     bit = dict(g.moves(a | b))[int(r[3])]
                     assert -g.exact(b, a | bit) == value, (h, r)
-        if raw[1] != "NA":
+        odd = (g.n - len(h)) % 2 != 0
+        eligible = not g.won(b) and (a | b) != g.full and (not odd or capped)
+        assert (raw[1] != "NA") == eligible, (h, raw)
+        if eligible:
             bound = int(raw[1])
-            assert g.certificate(a, b) == bound and value <= bound, (h, bound, value)
+            predicted = g.capped(a, b) if odd else g.certificate(a, b)
+            assert predicted == bound and value <= bound, (h, bound, predicted, value)
             hits += bound <= 0
+            cap_hits += odd and bound <= 0
     if alternatives:
         children = run_probe(baseline, "verify", [s for s, _ in alternatives])
         assert len(children) == len(alternatives)
         assert all((r[0], int(r[2])) == pair for r, pair in zip(children, alternatives))
-    print(f"{len(rows)} positions, L/D/W {outcomes}, {hits} nontrivial bounds, "
+    print(f"{len(rows)} positions, L/D/W {outcomes}, {hits} nontrivial bounds ({cap_hits} capped), "
           f"{len(alternatives)} alternative moves checked against baseline")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["discover", "validate", "emit"])
+    p.add_argument("action", choices=["discover", "discover-cap", "validate", "emit"])
     p.add_argument("width", type=int)
     p.add_argument("height", type=int)
     group = p.add_mutually_exclusive_group(required=True)
@@ -218,6 +288,7 @@ if __name__ == "__main__":
     p.add_argument("--candidate")
     p.add_argument("--baseline")
     p.add_argument("--independent", action="store_true")
+    p.add_argument("--capped", action="store_true")
     args = p.parse_args()
     game = Game(args.width, args.height)
     states = (game.enumerate(args.prefix) if args.prefix is not None
@@ -227,5 +298,7 @@ if __name__ == "__main__":
             print(history or "-")
     elif args.action == "discover":
         discover(game, states)
+    elif args.action == "discover-cap":
+        discover_cap(game, states)
     else:
-        validate(game, states, args.candidate, args.baseline, args.independent)
+        validate(game, states, args.candidate, args.baseline, args.independent, args.capped)

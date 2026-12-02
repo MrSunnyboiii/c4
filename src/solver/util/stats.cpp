@@ -9,6 +9,13 @@ void Stats::merge(const Stats &other) {
     pair_calls += other.pair_calls;
     pair_cuts += other.pair_cuts;
     pair_ns += other.pair_ns;
+    cap_calls += other.cap_calls;
+    cap_cuts += other.cap_cuts;
+    cap_ns += other.cap_ns;
+    for (size_t i = 0; i < pair_events.size(); ++i) {
+        pair_events[i] += other.pair_events[i];
+        pair_subtree_nodes[i] += other.pair_subtree_nodes[i];
+    }
 #endif
     search_time_ms += other.search_time_ms;
     num_nodes += other.num_nodes;
@@ -30,6 +37,9 @@ void Stats::merge(const Stats &other) {
 void Stats::reset() {
 #ifdef C4_PROFILE_PAIRING
     pair_calls = pair_cuts = pair_ns = 0;
+    cap_calls = cap_cuts = cap_ns = 0;
+    pair_events = {};
+    pair_subtree_nodes = {};
 #endif
     search_time_ms = 0;
     num_nodes = 0;

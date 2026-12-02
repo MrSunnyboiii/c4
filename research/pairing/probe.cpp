@@ -26,22 +26,43 @@ static Position replay(const std::string &history) {
     return p;
 }
 
-static void measure_cost() {
+static void measure_cost(bool cap) {
     std::vector<Position> positions;
+#ifdef C4_CAPPED_PAIRING
+    std::vector<board> threats;
+#else
+    if (cap) throw std::invalid_argument("cost-cap requires CAPPED_PAIRING");
+#endif
     std::string history;
     while (std::getline(std::cin, history)) {
         Position p = replay(history);
-        if (!p.is_game_over() && ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1) == 0)
+        if (!p.is_game_over() && ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1) == cap) {
+#ifdef C4_CAPPED_PAIRING
+            if (cap) {
+                board t = p.find_opponent_threats();
+                if (!t) continue;
+                threats.push_back(t);
+            }
+#endif
             positions.push_back(p);
+        }
     }
     if (positions.empty()) throw std::invalid_argument("no eligible positions");
     size_t passes = 1 + 10000000 / positions.size();
     for (bool evaluate : {false, true}) {
         long long checksum = 0;
         auto start = std::chrono::steady_clock::now();
-        for (size_t i = 0; i < passes; ++i)
-            for (const Position &p : positions)
+        for (size_t i = 0; i < passes; ++i) {
+#ifdef C4_CAPPED_PAIRING
+            if (cap && evaluate) {
+                for (size_t j = 0; j < positions.size(); ++j)
+                    checksum += positions[j].upper_bound_from_cap(threats[j]);
+                continue;
+            }
+#endif
+            for (const auto &p : positions)
                 checksum += evaluate ? p.upper_bound_from_pairs() : p.num_moves();
+        }
         auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now() - start).count();
         std::cout << (evaluate ? "bound" : "scan") << ',' << positions.size() << ','
@@ -51,12 +72,12 @@ static void measure_cost() {
 
 int main(int argc, char **argv) {
     std::string mode = argc == 2 ? argv[1] : "";
-    if (mode == "cost") {
-        measure_cost();
+    if (mode == "cost" || mode == "cost-cap") {
+        measure_cost(mode == "cost-cap");
         return 0;
     }
     if (mode != "bench" && mode != "verify" && mode != "bounds" && mode != "cancel")
-        throw std::invalid_argument("expected bench, verify, bounds, cancel or cost");
+        throw std::invalid_argument("expected bench, verify, bounds, cancel, cost or cost-cap");
     Solver solver;
     std::string history;
     while (std::getline(std::cin, history)) {
@@ -71,8 +92,15 @@ int main(int argc, char **argv) {
         }
         if (mode == "bounds") {
             std::cout << history << ',';
-            if (p.is_game_over() || ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1))
+            if (p.is_game_over())
                 std::cout << "NA\n";
+            else if ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1) {
+#ifdef C4_CAPPED_PAIRING
+                std::cout << p.upper_bound_from_cap(p.find_opponent_threats()) << '\n';
+#else
+                std::cout << "NA\n";
+#endif
+            }
             else
                 std::cout << p.upper_bound_from_pairs() << '\n';
             continue;
@@ -94,6 +122,12 @@ int main(int argc, char **argv) {
 #ifdef C4_PROFILE_PAIRING
                 std::cout << ',' << after.pair_calls - before.pair_calls << ','
                           << after.pair_cuts - before.pair_cuts << ',' << after.pair_ns - before.pair_ns;
+                for (size_t i = 0; i < after.pair_events.size(); ++i)
+                    std::cout << ',' << after.pair_events[i] - before.pair_events[i];
+                for (size_t i = 0; i < after.pair_events.size(); ++i)
+                    std::cout << ',' << after.pair_subtree_nodes[i] - before.pair_subtree_nodes[i];
+                std::cout << ',' << after.cap_calls - before.cap_calls << ','
+                          << after.cap_cuts - before.cap_cuts << ',' << after.cap_ns - before.cap_ns;
 #endif
                 std::cout << '\n';
             }

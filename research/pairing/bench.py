@@ -7,10 +7,10 @@ import subprocess
 import sys
 
 
-def cases(w, h, first, openings):
+def cases(w, h, first, openings, other_first, others):
     root = Path("tst/data") / f"{w}x{h}"
-    for name, start, count in [("opening_L3", first - 1, openings), ("midgame_L2", 0, 1),
-                               ("endgame_L1", 0, 1)]:
+    for name, start, count in [("opening_L3", first - 1, openings), ("midgame_L2", other_first - 1, others),
+                               ("endgame_L1", other_first - 1, others)]:
         for line in (root / f"{name}.txt").read_text().splitlines()[start:start + count]:
             history, score = line.split()
             yield history, int(score)
@@ -27,11 +27,17 @@ if __name__ == "__main__":
     p.add_argument("--modes", nargs="+", default=["off", "on"])
     p.add_argument("--first-opening", type=int, default=1)
     p.add_argument("--openings", type=int, default=3)
+    p.add_argument("--first-other", type=int, default=1)
+    p.add_argument("--others", type=int, default=1)
     args = p.parse_args()
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow("width height threads rep mode history cache score move nodes ns rss_kib calls cuts rule_ns".split())
+    buckets = "parity vertical unmatched unchanged tightened cutoff".split()
+    extra = ["calls", "cuts", "rule_ns"] + buckets + ["work_" + b for b in buckets]
+    extra += ["cap_calls", "cap_cuts", "cap_ns"]
+    writer.writerow("width height threads rep mode history cache score move nodes ns rss_kib".split() + extra)
     for rep in range(args.repeat):
-        for history, expected in cases(args.width, args.height, args.first_opening, args.openings):
+        for history, expected in cases(args.width, args.height, args.first_opening, args.openings,
+                                       args.first_other, args.others):
             for mode in (args.modes if rep % 2 == 0 else reversed(args.modes)):
                 prefix = [args.width, args.height, args.threads, rep, mode, history]
                 exe = f"out/pair-{args.width}-{args.height}-{args.threads}-{mode}-{args.entries}/pairing_probe"
@@ -39,7 +45,7 @@ if __name__ == "__main__":
                     run = subprocess.run([exe, "bench"], input=history + "\n", capture_output=True,
                                          text=True, check=True, timeout=args.budget)
                 except subprocess.TimeoutExpired:
-                    writer.writerow(prefix + ["unfinished"] + [""] * 8)
+                    writer.writerow(prefix + ["unfinished"] + [""] * (5 + len(extra)))
                     sys.stdout.flush()
                     continue
                 rows = dict((kind, data) for _, kind, *data in
@@ -51,5 +57,5 @@ if __name__ == "__main__":
                     value, nodes, ns, *profile = rows[cache]
                     assert int(value) == expected
                     writer.writerow(prefix + [cache, score, move, nodes, ns, *rows.get("rss_kib", [""])]
-                                    + (profile or ["", "", ""]))
+                                    + (profile or [""] * len(extra)))
                 sys.stdout.flush()

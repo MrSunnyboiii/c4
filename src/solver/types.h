@@ -29,4 +29,6 @@ enum class NodeType {
     EXACT = 3,
 };
 
+enum class PairDecision { parity, vertical, unmatched, unchanged, tightened, cutoff, count };
+
 #endif

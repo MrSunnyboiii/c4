@@ -12,6 +12,9 @@
 inline constexpr int SEARCH_STOPPED = 1000;
 
 struct Node {
+#ifdef C4_PROFILE_PAIRING
+    PairDecision decision{PairDecision::parity};
+#endif
     Position pos{};
     float score{0.0f};
 

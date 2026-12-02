@@ -83,6 +83,8 @@ $ cmake --build --preset optimise
 For odd-height boards, `-DODD_HEIGHT_PAIRING=ON` enables an experimental
 upper bound based on paired replies. It is off by default. See the
 [proof, counterexamples and benchmark results](research/pairing/README.md).
+With pairing enabled for a board, `-DCAPPED_PAIRING=ON` also tries one reply
+plan on an odd number of empty cells. See the [threat-cap experiment](research/pairing/cap.md).
 
 Increasing the board size will exponentially increase the difficulty of the solve, so
 solve times will increase quickly if the board size is changed. For example, on my machine

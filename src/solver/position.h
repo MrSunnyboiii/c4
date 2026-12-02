@@ -77,6 +77,13 @@ class Position {
     // On a nonterminal board with an even number of holes, bound the score by
     // reserving the upper cells of top-aligned pairs for the replying player.
     int upper_bound_from_pairs() const noexcept;
+#ifdef C4_CAPPED_PAIRING
+    // Odd hole count. Threats must be the current opponent's unblocked completions.
+    int upper_bound_from_cap(board threats) const noexcept;
+#endif
+#ifdef C4_PROFILE_PAIRING
+    int upper_bound_from_pairs(PairDecision &decision) const noexcept;
+#endif
     int upper_bound_from_evens_strategy() const noexcept { return upper_bound_from_pairs(); }
 
     // Returns true only if the current player is allowed to play the given move.
@@ -129,6 +136,8 @@ class Position {
 #endif
 
    private:
+    template <bool profile>
+    int evaluate_pairs(PairDecision *decision) const noexcept;
     // The current and next players position.
     board b0{0};
     board b1{0};
