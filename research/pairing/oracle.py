@@ -46,22 +46,39 @@ class Game:
             return 0
         return max(-self.exact(b, a | bit) for _, bit in self.moves(used))
 
-    def certificate(self, a, b, race_check=True):
+    def certificate(self, a, b, race_check=True, singletons=""):
         # Scalar construction, including explicit comparison of each pair of lines.
         used = a | b
         secured = b
+        free = 0
         for x, bit in self.moves(used):
             y0 = (bit.bit_length() - 1) // self.w
+            if (self.h - y0) % 2:
+                free |= bit
             for y in range(self.h - 1, y0, -2):
                 secured |= self.cell(x, y)
         wins = [line for line in self.lines if line[-1] & secured == line[-1]]
         if race_check:
+            unmatched = []
             for dx, dy, x, y, m in self.lines:
                 if secured & m:
                     continue
                 if not dx or not any((ex, ey, col) == (dx, dy, x) and row < y
                                      for ex, ey, col, row, _ in wins):
+                    if not singletons or not dx:
+                        return 1 + (self.n - 7) // 2
+                    unmatched.append(({0: 0, -1: 1, 1: 2}[dy], x, y, m))
+            pairs = []
+            for _, _, _, line in sorted(unmatched):
+                if any(line & pair == pair for pair in pairs):
+                    continue
+                cells = [bit for _, bit in self.moves(used) if line & free & bit]
+                if len(cells) < (1 if singletons == "one" else 2):
                     return 1 + (self.n - 7) // 2
+                pair = sum(cells[:2])
+                pairs.append(pair)
+                if singletons == "matching":
+                    free &= ~pair
         if not wins:
             return 0
         # Match the production bound: lowest winning horizontal, otherwise the
@@ -234,7 +251,31 @@ def discover_cap(g, states):
     print("states", seen, "caps", hits, "witnesses", witness, "counterexamples", smallest)
 
 
-def validate(g, states, candidate, baseline, independent, capped=False):
+def discover_singletons(g, states):
+    seen = successes = 0
+    examples, violations = {}, {}
+    for history, a, b in states:
+        seen += 1
+        if g.won(b) or (a | b) == g.full or (g.n - len(history)) % 2:
+            continue
+        if g.certificate(a, b) <= 0:
+            continue
+        value = g.exact(a, b)
+        bound = g.certificate(a, b, singletons="matching")
+        assert value <= bound, (history, value, bound)
+        if bound <= 0:
+            successes += 1
+            case = (len(history), history, value)
+            examples[bound] = min(case, examples.get(bound, case))
+        for variant in ["per-line", "one"]:
+            bad = g.certificate(a, b, singletons=variant)
+            if value > bad:
+                case = (len(history), history, bad, value)
+                violations[variant] = min(case, violations.get(variant, case))
+    print("states", seen, "new certificates", successes, "examples", examples, "violations", violations)
+
+
+def validate(g, states, candidate, baseline, independent, capped=False, singletons=False):
     rows = list(states)
     histories = [h for h, _, _ in rows]
     same = run_probe(baseline, "verify", histories)
@@ -263,7 +304,7 @@ def validate(g, states, candidate, baseline, independent, capped=False):
         assert (raw[1] != "NA") == eligible, (h, raw)
         if eligible:
             bound = int(raw[1])
-            predicted = g.capped(a, b) if odd else g.certificate(a, b)
+            predicted = g.capped(a, b) if odd else g.certificate(a, b, singletons="matching" if singletons else "")
             assert predicted == bound and value <= bound, (h, bound, predicted, value)
             hits += bound <= 0
             cap_hits += odd and bound <= 0
@@ -277,7 +318,7 @@ def validate(g, states, candidate, baseline, independent, capped=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["discover", "discover-cap", "validate", "emit"])
+    p.add_argument("action", choices=["discover", "discover-cap", "discover-singletons", "validate", "emit"])
     p.add_argument("width", type=int)
     p.add_argument("height", type=int)
     group = p.add_mutually_exclusive_group(required=True)
@@ -289,6 +330,7 @@ if __name__ == "__main__":
     p.add_argument("--baseline")
     p.add_argument("--independent", action="store_true")
     p.add_argument("--capped", action="store_true")
+    p.add_argument("--singletons", action="store_true")
     args = p.parse_args()
     game = Game(args.width, args.height)
     states = (game.enumerate(args.prefix) if args.prefix is not None
@@ -300,5 +342,7 @@ if __name__ == "__main__":
         discover(game, states)
     elif args.action == "discover-cap":
         discover_cap(game, states)
+    elif args.action == "discover-singletons":
+        discover_singletons(game, states)
     else:
-        validate(game, states, args.candidate, args.baseline, args.independent, args.capped)
+        validate(game, states, args.candidate, args.baseline, args.independent, args.capped, args.singletons)

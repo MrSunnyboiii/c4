@@ -31,4 +31,8 @@ enum class NodeType {
 
 enum class PairDecision { parity, vertical, unmatched, unchanged, tightened, cutoff, count };
 
+struct SingletonProfile {
+    uint64_t calls{}, valid{}, cuts{}, ns{};
+};
+
 #endif

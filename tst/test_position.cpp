@@ -518,6 +518,19 @@ static bool test_odd_height_pairing_bounds() {
 }
 
 bool all_position_tests() {
+#ifdef C4_SINGLETON_PAIRING
+    if constexpr (BOARD_WIDTH == 4 && BOARD_HEIGHT == 4 && C4_SINGLETON_MIN_HOLES == 0) {
+        auto bound = [](const std::string &history) {
+            Position pos;
+            for (char c : history) pos.move(c - '0');
+            return pos.upper_bound_from_pairs();
+        };
+        expect_equal("two singletons exclude the last attacker line", bound("0200"), 0);
+        expect_equal("paired cover preserves the loss deadline", bound("01001023"), -1);
+        expect_equal("one cell cannot answer two singleton pairs", bound("02212333"), Position::MAX_SCORE);
+        expect_equal("a single endpoint is not reserved", bound("003002"), Position::MAX_SCORE);
+    }
+#endif
 #ifdef C4_CAPPED_PAIRING
     auto cap_bound = [](const std::string &history) {
         Position pos;

@@ -350,11 +350,15 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
             ((BOARD_WIDTH * BOARD_HEIGHT - node.pos.num_moves()) & 1) == 0) {
 #ifdef C4_PROFILE_PAIRING
         auto start = std::chrono::steady_clock::now();
-        int bound = node.pos.upper_bound_from_pairs(node.decision);
+        auto prior_valid = stats->singleton.valid;
+        int bound = node.pos.upper_bound_from_pairs(node.decision, alpha, stats->singleton);
+        stats->singleton.cuts += stats->singleton.valid != prior_valid && bound <= alpha;
         if (bound < beta)
             node.decision = bound <= alpha ? PairDecision::cutoff : PairDecision::tightened;
         ++stats->pair_events[static_cast<size_t>(node.decision)];
         stats->record_pairing(bound <= alpha, std::chrono::steady_clock::now() - start);
+#elif defined(C4_SINGLETON_PAIRING)
+        int bound = node.pos.upper_bound_from_pairs(alpha);
 #else
         int bound = node.pos.upper_bound_from_pairs();
 #endif

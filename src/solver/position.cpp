@@ -1,6 +1,7 @@
 #include "position.h"
 
 #include <cassert>
+#include <chrono>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -377,33 +378,63 @@ board Position::find_forced_move(board opponent_wins, board non_losing_moves) co
 }
 
 int Position::upper_bound_from_pairs() const noexcept {
-    return evaluate_pairs<false>(nullptr);
+    return evaluate_pairs<false>(nullptr, MAX_SCORE, nullptr);
 }
 
-#ifdef C4_PROFILE_PAIRING
-int Position::upper_bound_from_pairs(PairDecision &decision) const noexcept {
-    decision = PairDecision::unchanged;
-    return evaluate_pairs<true>(&decision);
+#ifdef C4_SINGLETON_PAIRING
+int Position::upper_bound_from_pairs(int alpha) const noexcept {
+    return evaluate_pairs<false>(nullptr, alpha, nullptr);
 }
 #endif
 
-static bool unmatched_line(board attacker, board opponent_hori, board opponent_neg_diag,
-                           board opponent_pos_diag) noexcept {
-    board player_hori = has_won_in_direction<Direction::HORIZONTAL>(attacker);
-    board player_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(attacker);
-    board player_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(attacker);
+#ifdef C4_PROFILE_PAIRING
+int Position::upper_bound_from_pairs(PairDecision &decision, int alpha, SingletonProfile &retry) const noexcept {
+    decision = PairDecision::unchanged;
+    return evaluate_pairs<true>(&decision, alpha, &retry);
+}
+#endif
 
+template <Direction dir>
+static board unmatched_anchors(board attacker, board responder_anchors) noexcept {
     constexpr board BELOW_COLUMNS = COLUMN_HEADERS + 1;
-
     // In each column digit, subtraction sets every bit below the lowest
-    // responder anchor (all bits if none). Higher common anchors are
-    // impossible: the two masks are disjoint.
-    return (player_hori & (opponent_hori - BELOW_COLUMNS))
-            || (player_neg_diag & (opponent_neg_diag - BELOW_COLUMNS))
-            || (player_pos_diag & (opponent_pos_diag - BELOW_COLUMNS));
+    // responder anchor (all bits if none); common anchors are impossible.
+    return has_won_in_direction<dir>(attacker) & (responder_anchors - BELOW_COLUMNS);
+}
+
+static inline bool unmatched_line(board attacker, board opponent_hori, board opponent_neg_diag,
+                                  board opponent_pos_diag) noexcept {
+    return unmatched_anchors<Direction::HORIZONTAL>(attacker, opponent_hori)
+        || unmatched_anchors<Direction::NEGATIVE_DIAGONAL>(attacker, opponent_neg_diag)
+        || unmatched_anchors<Direction::POSITIVE_DIAGONAL>(attacker, opponent_pos_diag);
 }
 
 static constexpr board UPPER_CELLS = (BOARD_HEIGHT & 1) ? ODD_CELLS : EVEN_CELLS;
+
+#ifdef C4_SINGLETON_PAIRING
+template <Direction dir>
+static bool cover_lines(board anchors, board &free) noexcept {
+    constexpr int shift = static_cast<int>(dir);
+    while (anchors) {
+        board end = anchors & -anchors;
+        board four = end | (end >> shift);
+        four |= four >> (2 * shift);
+        board choices = free & four;
+        board first = choices & -choices;
+        choices ^= first;
+        if (!choices) return false;
+        board second = choices & -choices;
+        free ^= first | second;
+        auto ends = [](board bit) {
+            board pair = bit | (bit << shift);
+            return pair | (pair << (2 * shift));
+        };
+        // A pair can cover overlapping fours on the same line.
+        anchors &= ~(ends(first) & ends(second));
+    }
+    return true;
+}
+#endif
 
 #ifdef C4_CAPPED_PAIRING
 int Position::upper_bound_from_cap(board threats) const noexcept {
@@ -433,7 +464,7 @@ int Position::upper_bound_from_cap(board threats) const noexcept {
 #endif
 
 template <bool profile>
-int Position::evaluate_pairs(PairDecision *decision) const noexcept {
+int Position::evaluate_pairs(PairDecision *decision, int alpha, SingletonProfile *retry) const noexcept {
     assert(((BOARD_WIDTH * BOARD_HEIGHT - moves_played) & 1) == 0);
     board valid_moves = (b0 | b1) + BOTTOM_ROW;
     board responder = b1 | (UPPER_CELLS & ~b0 & ~valid_moves);
@@ -446,7 +477,38 @@ int Position::evaluate_pairs(PairDecision *decision) const noexcept {
     board opponent_hori = has_won_in_direction<Direction::HORIZONTAL>(responder);
     board opponent_neg_diag = has_won_in_direction<Direction::NEGATIVE_DIAGONAL>(responder);
     board opponent_pos_diag = has_won_in_direction<Direction::POSITIVE_DIAGONAL>(responder);
-    if (unmatched_line(attacker, opponent_hori, opponent_neg_diag, opponent_pos_diag)) {
+#ifdef C4_SINGLETON_PAIRING
+    board h = unmatched_anchors<Direction::HORIZONTAL>(attacker, opponent_hori);
+    board n = unmatched_anchors<Direction::NEGATIVE_DIAGONAL>(attacker, opponent_neg_diag);
+    board p = unmatched_anchors<Direction::POSITIVE_DIAGONAL>(attacker, opponent_pos_diag);
+    bool unmatched = (h | n | p) != 0;
+    if (unmatched) {
+        // All singleton cells have the top row's parity. A horizontal four
+        // on the other parity cannot contain a pair of them.
+        bool try_cover = !(h & ~UPPER_CELLS) &&
+            BOARD_WIDTH * BOARD_HEIGHT - moves_played >= C4_SINGLETON_MIN_HOLES;
+#ifdef C4_SINGLETON_WINDOW_GATE
+        try_cover &= alpha >= 0 || (opponent_hori | opponent_neg_diag | opponent_pos_diag) != 0;
+#endif
+        if (try_cover) {
+            std::chrono::steady_clock::time_point start;
+            if constexpr (profile) start = std::chrono::steady_clock::now();
+            board free = valid_moves & UPPER_CELLS;
+            unmatched = !(cover_lines<Direction::HORIZONTAL>(h, free)
+                       && cover_lines<Direction::NEGATIVE_DIAGONAL>(n, free)
+                       && cover_lines<Direction::POSITIVE_DIAGONAL>(p, free));
+            if constexpr (profile) {
+                ++retry->calls;
+                retry->valid += !unmatched;
+                retry->ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - start).count();
+            }
+        }
+    }
+#else
+    bool unmatched = unmatched_line(attacker, opponent_hori, opponent_neg_diag, opponent_pos_diag);
+#endif
+    if (unmatched) {
         if constexpr (profile) *decision = PairDecision::unmatched;
         return MAX_SCORE;
     }

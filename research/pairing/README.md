@@ -1,6 +1,7 @@
 # Reply pairs on odd-height boards
 
 Follow-up: [pairing up to a defender threat on odd hole counts](cap.md).
+Second follow-up: [covering unmatched lines with singleton pairs](singleton/README.md).
 
 **Result:** extend an existing upper bound, not the set of exact table entries.
 On three held-out 9x5 openings and two shorter positions, this removed 23.1%

@@ -29,15 +29,18 @@ if __name__ == "__main__":
     p.add_argument("--openings", type=int, default=3)
     p.add_argument("--first-other", type=int, default=1)
     p.add_argument("--others", type=int, default=1)
+    p.add_argument("--positions", type=Path, help="fixed history and score, one pair per line")
     args = p.parse_args()
     writer = csv.writer(sys.stdout, lineterminator="\n")
     buckets = "parity vertical unmatched unchanged tightened cutoff".split()
     extra = ["calls", "cuts", "rule_ns"] + buckets + ["work_" + b for b in buckets]
-    extra += ["cap_calls", "cap_cuts", "cap_ns"]
+    extra += ["cap_calls", "cap_cuts", "cap_ns", "retry_calls", "retry_valid", "retry_cuts", "retry_ns"]
     writer.writerow("width height threads rep mode history cache score move nodes ns rss_kib".split() + extra)
     for rep in range(args.repeat):
-        for history, expected in cases(args.width, args.height, args.first_opening, args.openings,
-                                       args.first_other, args.others):
+        workload = (cases(args.width, args.height, args.first_opening, args.openings, args.first_other, args.others)
+                    if args.positions is None else
+                    ((h, int(s)) for h, s in (line.split() for line in args.positions.read_text().splitlines())))
+        for history, expected in workload:
             for mode in (args.modes if rep % 2 == 0 else reversed(args.modes)):
                 prefix = [args.width, args.height, args.threads, rep, mode, history]
                 exe = f"out/pair-{args.width}-{args.height}-{args.threads}-{mode}-{args.entries}/pairing_probe"
