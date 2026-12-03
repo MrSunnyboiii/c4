@@ -1,0 +1,21 @@
+Baseline: ae8c91bad079a36f50ceceb6376f03597640c13c
+Cases SHA256: d870300ab72352a106f5157d1243c9c55593e42e674908085cd995a2d344c396
+Split: held has not been run. Never retune after reveal.
+At 11,451 sampled discovery branch visits, 937 cut after a previous child.
+Observed earlier-sibling work that a +2 bonus would overtake among the searched
+prefix: forced reply 2,941 nodes; stronger existing LOWER hint 1 node.
+Select only +2.0f to the unchanged heuristic when the precomputed static child
+has advanced farther than the immediate drop. No additional probes, pruning,
+tie handling, bounds or reduced move list. Apply before unchanged jitter.
+No more variants, even if discovery timings or held-out performance are poor.
+Use completed first turn (cold) and completed whole trace as separate strata.
+Equal dimension, workload and cold/sequence weights; aggregate within a
+stratum by summing family costs (median over five alternating paired repeats).
+Compute time interval by resampling whole families within dimensions.
+Keep only for >=10% nodes and >=5% time gains, paired time 95% interval below
+parity, no repeatable >5% regression for either workflow, no extra candidate
+timeouts or correctness failures. Inconclusive is a negative disposition.
+Every family has a matched wall budget including process startup and all turns:
+7x5/8x4 3s, 8x5/7x6 5s, 9x5 6s. Both arms, every repetition. Never impute
+timed-out work. Root+identical-warm diagnostics once; best and children five
+times. Parallel subset fixed: all four phases on 7x5/7x6, two workers.

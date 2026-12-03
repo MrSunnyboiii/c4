@@ -1,0 +1,538 @@
+[
+ {
+  "board": "7x5",
+  "split": "discovery",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "620600",
+  "trace": [
+   "620600",
+   "6206002",
+   "62060021",
+   "620600215"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "discovery",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "522603054",
+  "trace": [
+   "522603054",
+   "5226030543",
+   "52260305434",
+   "522603054343"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "discovery",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "54110565011632062",
+  "trace": [
+   "54110565011632062",
+   "541105650116320620",
+   "5411056501163206204",
+   "54110565011632062041"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "discovery",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "1635346251332442220361110004",
+  "trace": [
+   "1635346251332442220361110004",
+   "16353462513324422203611100045"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "held",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "516534",
+  "trace": [
+   "516534",
+   "5165344",
+   "51653444",
+   "516534443"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "held",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "433015064",
+  "trace": [
+   "433015064",
+   "4330150642",
+   "43301506425",
+   "433015064251"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "held",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "35343423100426536",
+  "trace": [
+   "35343423100426536",
+   "353434231004265364"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "7x5",
+  "split": "held",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "0111233122666252165006403550",
+  "trace": [
+   "0111233122666252165006403550",
+   "01112331226662521650064035504"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "discovery",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "672676",
+  "trace": [
+   "672676",
+   "6726766",
+   "67267660",
+   "672676606"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "discovery",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "403625672",
+  "trace": [
+   "403625672",
+   "4036256725",
+   "40362567251"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "discovery",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "44045250323022020331",
+  "trace": [
+   "44045250323022020331",
+   "440452503230220203311"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "discovery",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "061214212446641252337751757564573",
+  "trace": [
+   "061214212446641252337751757564573",
+   "0612142124466412523377517575645733"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "held",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "164654",
+  "trace": [
+   "164654",
+   "1646541",
+   "16465415",
+   "164654152"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "held",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "434236235",
+  "trace": [
+   "434236235",
+   "4342362356",
+   "43423623565"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "held",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "45042657100560541663",
+  "trace": [
+   "45042657100560541663",
+   "450426571005605416637",
+   "4504265710056054166377"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x5",
+  "split": "held",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "603367704622374265442745702300655",
+  "trace": [
+   "603367704622374265442745702300655",
+   "6033677046223742654427457023006555",
+   "60336770462237426544274570230065551"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "9x5",
+  "split": "discovery",
+  "phase": "opening",
+  "source": "tst/data/9x5/opening_L3.txt:1",
+  "root": "77003108130",
+  "trace": [
+   "77003108130",
+   "770031081306",
+   "7700310813060",
+   "77003108130601"
+  ],
+  "fixture_score": 0
+ },
+ {
+  "board": "9x5",
+  "split": "discovery",
+  "phase": "opening2",
+  "source": "tst/data/9x5/opening_L2.txt:1",
+  "root": "65112110052",
+  "trace": [
+   "65112110052",
+   "651121100523",
+   "6511211005232",
+   "65112110052323"
+  ],
+  "fixture_score": 7
+ },
+ {
+  "board": "9x5",
+  "split": "discovery",
+  "phase": "midgame",
+  "source": "tst/data/9x5/midgame_L2.txt:1",
+  "root": "77123257515515003",
+  "trace": [
+   "77123257515515003",
+   "771232575155150037",
+   "7712325751551500374",
+   "77123257515515003747"
+  ],
+  "fixture_score": -2
+ },
+ {
+  "board": "9x5",
+  "split": "discovery",
+  "phase": "endgame",
+  "source": "tst/data/9x5/endgame_L1.txt:1",
+  "root": "5751150535167886240132331372246",
+  "trace": [
+   "5751150535167886240132331372246",
+   "57511505351678862401323313722464",
+   "575115053516788624013233137224646",
+   "5751150535167886240132331372246464"
+  ],
+  "fixture_score": 3
+ },
+ {
+  "board": "9x5",
+  "split": "held",
+  "phase": "opening",
+  "source": "tst/data/9x5/opening_L3.txt:7",
+  "root": "26465361",
+  "trace": [
+   "26465361",
+   "264653614",
+   "2646536145",
+   "26465361457"
+  ],
+  "fixture_score": 4
+ },
+ {
+  "board": "9x5",
+  "split": "held",
+  "phase": "opening2",
+  "source": "tst/data/9x5/opening_L2.txt:7",
+  "root": "3855464",
+  "trace": [
+   "3855464",
+   "38554644",
+   "385546442"
+  ],
+  "fixture_score": -7
+ },
+ {
+  "board": "9x5",
+  "split": "held",
+  "phase": "midgame",
+  "source": "tst/data/9x5/midgame_L2.txt:7",
+  "root": "287567085644807756556",
+  "trace": [
+   "287567085644807756556",
+   "2875670856448077565563",
+   "28756708564480775655630",
+   "287567085644807756556303"
+  ],
+  "fixture_score": 0
+ },
+ {
+  "board": "9x5",
+  "split": "held",
+  "phase": "endgame",
+  "source": "tst/data/9x5/endgame_L1.txt:7",
+  "root": "805873166167157522230788706633080",
+  "trace": [
+   "805873166167157522230788706633080",
+   "8058731661671575222307887066330802",
+   "80587316616715752223078870663308022",
+   "805873166167157522230788706633080224"
+  ],
+  "fixture_score": 5
+ },
+ {
+  "board": "7x6",
+  "split": "discovery",
+  "phase": "opening",
+  "source": "tst/data/7x6/opening_L3.txt:1",
+  "root": "02601",
+  "trace": [
+   "02601",
+   "026015",
+   "0260156",
+   "02601566"
+  ],
+  "fixture_score": 3
+ },
+ {
+  "board": "7x6",
+  "split": "discovery",
+  "phase": "opening2",
+  "source": "tst/data/7x6/opening_L2.txt:1",
+  "root": "21640460120446",
+  "trace": [
+   "21640460120446",
+   "216404601204462",
+   "2164046012044623",
+   "21640460120446231"
+  ],
+  "fixture_score": -3
+ },
+ {
+  "board": "7x6",
+  "split": "discovery",
+  "phase": "midgame",
+  "source": "tst/data/7x6/midgame_L2.txt:1",
+  "root": "163441113020550",
+  "trace": [
+   "163441113020550",
+   "1634411130205505",
+   "16344111302055050",
+   "163441113020550501"
+  ],
+  "fixture_score": 0
+ },
+ {
+  "board": "7x6",
+  "split": "discovery",
+  "phase": "endgame",
+  "source": "tst/data/7x6/endgame_L1.txt:1",
+  "root": "1141465142351133000452254232560240330",
+  "trace": [
+   "1141465142351133000452254232560240330",
+   "11414651423511330004522542325602403306",
+   "114146514235113300045225423256024033065"
+  ],
+  "fixture_score": -1
+ },
+ {
+  "board": "7x6",
+  "split": "held",
+  "phase": "opening",
+  "source": "tst/data/7x6/opening_L3.txt:7",
+  "root": "115652",
+  "trace": [
+   "115652",
+   "1156520",
+   "11565202",
+   "115652022"
+  ],
+  "fixture_score": -2
+ },
+ {
+  "board": "7x6",
+  "split": "held",
+  "phase": "opening2",
+  "source": "tst/data/7x6/opening_L2.txt:7",
+  "root": "4260444534",
+  "trace": [
+   "4260444534",
+   "42604445341",
+   "426044453414",
+   "4260444534141"
+  ],
+  "fixture_score": 4
+ },
+ {
+  "board": "7x6",
+  "split": "held",
+  "phase": "midgame",
+  "source": "tst/data/7x6/midgame_L2.txt:7",
+  "root": "5131321044545336420506511",
+  "trace": [
+   "5131321044545336420506511",
+   "51313210445453364205065116",
+   "513132104454533642050651161",
+   "5131321044545336420506511616"
+  ],
+  "fixture_score": 0
+ },
+ {
+  "board": "7x6",
+  "split": "held",
+  "phase": "endgame",
+  "source": "tst/data/7x6/endgame_L1.txt:7",
+  "root": "2024040310236332433061205411114665662455",
+  "trace": [
+   "2024040310236332433061205411114665662455",
+   "20240403102363324330612054111146656624555",
+   "202404031023633243306120541111466566245555"
+  ],
+  "fixture_score": 0
+ },
+ {
+  "board": "8x4",
+  "split": "discovery",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "652067",
+  "trace": [
+   "652067",
+   "6520676",
+   "65206760",
+   "652067606"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "discovery",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "360275650",
+  "trace": [
+   "360275650",
+   "3602756505",
+   "36027565052",
+   "360275650525"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "discovery",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "4654334473736567",
+  "trace": [
+   "4654334473736567",
+   "46543344737365672"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "discovery",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "3345604652455634020077227",
+  "trace": [
+   "3345604652455634020077227",
+   "33456046524556340200772276",
+   "334560465245563402007722763"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "held",
+  "phase": "opening",
+  "source": "seeded nonwinning walk",
+  "root": "577637",
+  "trace": [
+   "577637",
+   "5776372",
+   "57763725",
+   "577637254"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "held",
+  "phase": "opening2",
+  "source": "seeded nonwinning walk",
+  "root": "366560063",
+  "trace": [
+   "366560063",
+   "3665600637",
+   "36656006377",
+   "366560063774"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "held",
+  "phase": "midgame",
+  "source": "seeded nonwinning walk",
+  "root": "0637771106441371",
+  "trace": [
+   "0637771106441371",
+   "06377711064413712"
+  ],
+  "fixture_score": null
+ },
+ {
+  "board": "8x4",
+  "split": "held",
+  "phase": "endgame",
+  "source": "seeded nonwinning walk",
+  "root": "6401023621444671706302753",
+  "trace": [
+   "6401023621444671706302753",
+   "64010236214446717063027531"
+  ],
+  "fixture_score": null
+ }
+]

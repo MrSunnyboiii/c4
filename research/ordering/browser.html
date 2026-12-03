@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ordering experiment</title>
+<pre id="result">Loading experiment...</pre>
+<script type="module">
+const args = new URLSearchParams(location.search);
+async function run() {
+    if (!crossOriginIsolated) throw Error("Serve with COOP/COEP");
+    const board = args.get("board"), arm = args.get("arm"), mode = args.get("mode");
+    if (!["7x5", "8x4"].includes(board) || !["base", "candidate"].includes(arm) ||
+        !["best", "children"].includes(mode)) throw Error("Invalid board, arm or mode");
+    const cases = (await (await fetch("./cases.json")).json()).filter(
+        c => c.split === "held" && c.board === board);
+    const ref = (await (await fetch("./reference.json")).json())[board];
+    const js = document.createElement("script");
+    js.src = `/out/web-${board}-${arm}/web.js`;
+    const start = performance.now();
+    await new Promise((ok, fail) => {
+        js.onload = ok; js.onerror = fail; document.head.append(js);
+    });
+    const mod = await createOrderingModule();
+    const output = {board, arm, mode, load_ms: performance.now() - start, turns: []};
+    for (const c of cases) {
+        const solver = new mod.Solver(), pos = new mod.Position();
+        const call = api => new Promise((ok, fail) => {
+            mod.onSolverMessage = msg => msg.type === "cancelled" ? fail(Error(msg.type)) : ok(msg);
+            mod[api](solver, pos);
+        });
+        for (let i = 0; i < c.trace.length; i++) {
+            const hist = c.trace[i];
+            for (const col of i ? hist.slice(-1) : hist) pos.move(Number(col));
+            const values = {};
+            const begin = performance.now();
+            let score, move = -1;
+            if (mode === "best") {
+                const msg = await call("solve_async");
+                score = msg.score;
+                move = msg.bestMove ?? -1;
+            } else if (pos.is_game_over()) {
+                score = (await call("exact_async")).score;
+            } else {
+                for (let col = 0; col < mod.BOARD_WIDTH; col++) if (pos.is_move_valid(col)) {
+                    pos.move(col);
+                    values[col] = -(await call("exact_async")).score;
+                    pos.unmove(col);
+                }
+                score = Math.max(...Object.values(values));
+            }
+            output.turns.push({hist, score, move, values, ms: performance.now()-begin});
+            if (score !== ref[hist].score ||
+                (mode === "best" && (pos.is_game_over() ? move !== -1 : ref[hist].values[move] !== score)) ||
+                (mode === "children" && JSON.stringify(values) !== JSON.stringify(ref[hist].values))) {
+                throw Error(`Wrong score, move or child vector at ${hist}`);
+            }
+        }
+        pos.delete(); solver.delete();
+    }
+    return output;
+}
+run().then(data => result.textContent = JSON.stringify(data)).catch(e => result.textContent = String(e));
+</script>

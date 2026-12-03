@@ -1,0 +1,99 @@
+--- search.cpp
++++ search.cpp
+@@ -7,6 +7,8 @@
+ #include "settings.h"
+ #include "table.h"
+ #include "util/bits.h"
++#include "profile.h"
++#include <optional>
+ 
+ static constexpr int INF_SCORE = 10000;
+ 
+@@ -74,6 +76,7 @@
+ }
+ 
+ int Search::search(Position &pos, int alpha, int beta, int score_jitter) {
++    ++ordering::pass;
+     assert(alpha < beta);
+     assert(!pos.has_player_won());
+     assert(!pos.has_opponent_won());
+@@ -113,6 +116,7 @@
+     } subtree{*stats, static_cast<size_t>(node.decision), stats->get_num_nodes()};
+ #endif
+     stats->new_node();
++    ++ordering::visited;
+ 
+     // If another thread found the result we are looking for,
+     // immediately return.
+@@ -225,7 +229,38 @@
+     unsigned long long prev_num_nodes = stats->get_num_nodes();
+ 
+     // Sort moves according to score.
++    std::optional<ordering::Sample> sampled;
++    ordering::Clock::time_point start;
++    if (ordering::sample(num_moves)) {
++        auto &s = sampled.emplace();
++        s.pass = ordering::pass;
++        s.ply = node.pos.num_moves();
++        s.a = original_alpha;
++        s.b = original_beta;
++        s.effective_a = alpha;
++        s.effective_b = beta;
++        s.hint = table_move;
++        s.type = static_cast<int>(node.entry.get_type());
++        s.count = num_moves;
++        start = ordering::Clock::now();
++        auto control = ordering::Clock::now();
++        s.clock_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(control - start).count();
++        start = ordering::Clock::now();
++    }
+     sort_moves(node.pos, children, opponent_threats, num_moves, moves, score_jitter, table_move);
++    if (sampled) {
++        auto &s = *sampled;
++        s.ns = std::chrono::duration_cast<std::chrono::nanoseconds>(ordering::Clock::now() - start).count();
++        for (int j = 0; j < num_moves; ++j) {
++            int c = moves[j];
++            Position p = node.pos;
++            p.move(c);
++            auto t = p.find_useful_threats(p.find_opponent_threats(), opponent_threats);
++            s.moves[j] = {c, int(count_bits(p.find_next_turn_threats(t))),
++                          int(count_bits(p.find_next_next_turn_threats(t))), int(count_bits(t)),
++                          children[c].pos.num_moves() - p.num_moves(), children[c].score};
++        }
++    }
+ 
+     // If none of the above checks pass, then this is an internal node and we must
+     // evaluate the child nodes to determine the score of this node.
+@@ -244,12 +279,21 @@
+ 
+         // The children of this node can be more than one move deeper if static
+         // evalulation found and played forced moves.
++        const auto before = sampled ? stats->get_num_nodes() : 0;
+         int child_score = node.pos.is_same_player(children[col].pos)
+                               ? negamax(children[col], alpha, beta, child_score_jitter)
+                               : -negamax(children[col], -beta, -alpha, child_score_jitter);
+ 
+         // If the child aborted the search, propagate the signal upwards.
++        if (sampled) {
++            sampled->tried = i + 1;
++            sampled->moves[i].work = stats->get_num_nodes() - before;
++        }
+         if (abs(child_score) == SEARCH_STOPPED) {
++            if (sampled) {
++                sampled->stopped = true;
++                ordering::samples.push_back(*sampled);
++            }
+             return SEARCH_STOPPED;
+         }
+ 
+@@ -264,6 +308,10 @@
+     }
+ 
+     assert(best_recursion_value != -INF_SCORE);
++    if (sampled) {
++        sampled->cutoff = alpha >= beta;
++        ordering::samples.push_back(*sampled);
++    }
+     assert(best_move_col != -1);
+     assert(alpha >= value);
+     assert(value > -INF_SCORE);

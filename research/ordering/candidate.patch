@@ -1,0 +1,12 @@
+--- search.cpp
++++ search.cpp
+@@ -60,6 +60,9 @@
+ 
+         board before_move = pos.move(col);
+         children[col].score = heuristic(pos, opponent_threats, col, col == table_move);
++        if (children[col].pos.num_moves() > pos.num_moves()) {
++            children[col].score += 2.0f;
++        }
+         pos.unmove(before_move);
+ 
+         // Add some noise to move scores to help threads desync.
