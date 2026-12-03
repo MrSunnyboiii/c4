@@ -128,6 +128,10 @@ int main(int argc, char **argv) {
                     std::cout << ',' << after.pair_subtree_nodes[i] - before.pair_subtree_nodes[i];
                 std::cout << ',' << after.cap_calls - before.cap_calls << ','
                           << after.cap_cuts - before.cap_cuts << ',' << after.cap_ns - before.cap_ns;
+                std::cout << ',' << after.singleton.calls - before.singleton.calls << ','
+                          << after.singleton.valid - before.singleton.valid << ','
+                          << after.singleton.cuts - before.singleton.cuts << ','
+                          << after.singleton.ns - before.singleton.ns;
 #endif
                 std::cout << '\n';
             }

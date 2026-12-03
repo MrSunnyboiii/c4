@@ -85,6 +85,9 @@ upper bound based on paired replies. It is off by default. See the
 [proof, counterexamples and benchmark results](research/pairing/README.md).
 With pairing enabled for a board, `-DCAPPED_PAIRING=ON` also tries one reply
 plan on an odd number of empty cells. See the [threat-cap experiment](research/pairing/cap.md).
+`-DSINGLETON_PAIRING=ON` lets the even-hole certificate retry unmatched lines
+using disjoint pairs of playable cells. This is also off by default: it saved
+serial work but sometimes slowed parallel search ([measurements and proof](research/pairing/singleton/README.md)).
 
 Increasing the board size will exponentially increase the difficulty of the solve, so
 solve times will increase quickly if the board size is changed. For example, on my machine

@@ -46,6 +46,7 @@ class Stats {
     }
     unsigned long long pair_calls{0}, pair_cuts{0}, pair_ns{0};
     unsigned long long cap_calls{0}, cap_cuts{0}, cap_ns{0};
+    SingletonProfile singleton{};
 #endif
 
     // Lookup stats increments.
