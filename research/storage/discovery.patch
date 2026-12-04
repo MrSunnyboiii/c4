@@ -1,0 +1,246 @@
+diff --git a/research/pairing/probe.cpp b/research/pairing/probe.cpp
+index a174abb..ac6cc83 100644
+--- a/research/pairing/probe.cpp
++++ b/research/pairing/probe.cpp
+@@ -10,6 +10,7 @@
+ #endif
+ 
+ #include "../../src/solver/solver.h"
++#include "../../src/solver/storage_profile.h"
+ 
+ // One zero-based history per line; A = column 10, "-" = empty.
+ static Position replay(const std::string &history) {
+@@ -72,6 +73,15 @@ static void measure_cost(bool cap) {
+ 
+ int main(int argc, char **argv) {
+     std::string mode = argc == 2 ? argv[1] : "";
++    if (mode == "storage") {
++        Solver solver;
++        std::string history;
++        if (!std::getline(std::cin, history)) throw std::invalid_argument("missing history");
++        int score = solver.solve(replay(history));
++        std::cout << history << ',' << score << ',' << solver.get_merged_stats().get_num_nodes() << '\n';
++        profile.report();
++        return 0;
++    }
+     if (mode == "cost" || mode == "cost-cap") {
+         measure_cost(mode == "cost-cap");
+         return 0;
+diff --git a/src/solver/position.cpp b/src/solver/position.cpp
+index 83fa4ba..395d345 100644
+--- a/src/solver/position.cpp
++++ b/src/solver/position.cpp
+@@ -1,4 +1,5 @@
+ #include "position.h"
++#include "storage_profile.h"
+ 
+ #include <cassert>
+ #include <iomanip>
+@@ -537,6 +538,7 @@ int Position::moves_left(int score) const noexcept {
+ }
+ 
+ board Position::hash(bool &is_mirrored) const noexcept {
++    profile.key(*this, b0 | ((b0 | b1) + BOTTOM_ROW));
+     // Find any stones which cannot impact the rest of the game and assume
+     // player 0 played these stones. This prevents these stones from
+     // influencing the hash.
+diff --git a/src/solver/position.h b/src/solver/position.h
+index 2779379..e26c25a 100644
+--- a/src/solver/position.h
++++ b/src/solver/position.h
+@@ -106,6 +106,8 @@ class Position {
+ 
+     // Return a hash guaranteed to be unique to the position.
+     board hash(bool &is_mirrored) const noexcept;
++    board profile_dead() const noexcept { return find_dead_stones(); }
++    board profile_mirror() const noexcept { return mirror(b0); }
+ 
+     // Print the game to the console.
+     void print() const noexcept;
+diff --git a/src/solver/search.cpp b/src/solver/search.cpp
+index dafd21d..abd17ee 100644
+--- a/src/solver/search.cpp
++++ b/src/solver/search.cpp
+@@ -1,4 +1,5 @@
+ #include "search.h"
++#include "storage_profile.h"
+ 
+ #include <algorithm>
+ #include <cassert>
+@@ -124,6 +125,7 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+     int original_beta = beta;
+ 
+     // Prefetch the position's entry.
++    if (node.did_lookup) ++profile.reused; else ++profile.late;
+     if (!node.did_lookup) {
+         node.hash = node.pos.hash(node.is_mirrored);
+         table.prefetch(node.hash);
+@@ -200,6 +202,8 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+     int table_move = -1;
+     if (!node.did_lookup) {
+         node.entry = table.get(node.hash);
++        ++profile.used_late;
++        profile.probe(node.entry, alpha, beta, node.pos.num_moves());
+     }
+     switch (node.entry.get_type()) {
+         case NodeType::MISS:
+@@ -271,6 +275,9 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+     // Store the result in the transposition table.
+     NodeType type = get_node_type(value, original_alpha, original_beta, node.entry);
+     unsigned long long num_child_nodes = stats->get_num_nodes() - prev_num_nodes;
++    auto &d = profile.depth[BOARD_WIDTH*BOARD_HEIGHT-node.pos.num_moves()];
++    ++d.stores;
++    d.work += num_child_nodes;
+     table.put(node.hash, node.is_mirrored, best_move_col, type, value, num_child_nodes);
+ 
+     // Update statistics.
+@@ -393,10 +400,12 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
+     // Do a table lookup to see if we can tighten search bounds.
+     if (node.pos.num_moves() < ENHANCED_TABLE_CUTOFF_PLIES) {
+         node.did_lookup = true;
++        ++profile.early;
+         node.hash = node.pos.hash(node.is_mirrored);
+ 
+         // Check if this state has already been seen.
+         node.entry = table.get(node.hash);
++        profile.probe(node.entry, alpha, beta, node.pos.num_moves());
+ 
+         switch (node.entry.get_type()) {
+             case NodeType::MISS:
+diff --git a/src/solver/storage_profile.h b/src/solver/storage_profile.h
+new file mode 100644
+index 0000000..ba00b0e
+--- /dev/null
++++ b/src/solver/storage_profile.h
+@@ -0,0 +1,97 @@
++#pragma once
++#include <chrono>
++#include <iostream>
++#include <map>
++#include <set>
++#include <vector>
++#include "entry.h"
++
++// Discovery only: one worker, one cold solve per process, report after joining.
++static_assert(NUM_THREADS == 1);
++struct StorageProfile {
++    uint64_t calls{}, raw_sample{}, early{}, late{}, used_late{}, reused{}, hits{}, misses{};
++    uint64_t exact{}, lower{}, upper{}, tighten{}, fresh{}, same{}, evict{};
++    uint64_t sampled_evictions{}, rerequest{}, restored{}, substantial{}, restore_nodes{};
++    std::set<board> raw_seen, ghosts, asked;
++    std::map<uint64_t, board> shadow;
++    std::vector<Position> corpus;
++    struct Depth { uint64_t keys{}, probes{}, cuts{}, stores{}, work{}; };
++    Depth depth[BOARD_WIDTH*BOARD_HEIGHT+1]{};
++
++    void key(const Position &p, board raw) {
++        ++depth[BOARD_WIDTH*BOARD_HEIGHT-p.num_moves()].keys;
++        if ((calls++ % 1024) == 0) corpus.push_back(p);
++        uint64_t x = static_cast<uint64_t>(raw) ^ static_cast<uint64_t>((raw >> 32) >> 32);
++        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ull;
++        x = (x ^ (x >> 27)) * 0x94d049bb133111ebull;
++        if (((x ^ (x >> 31)) & 255) == 0) {
++            ++raw_sample;
++            raw_seen.insert(raw);
++        }
++    }
++    void probe(Entry e, int a, int b, int ply) {
++        auto &d = depth[BOARD_WIDTH*BOARD_HEIGHT-ply];
++        ++d.probes;
++        d.cuts += e.get_type() == NodeType::EXACT ||
++            (e.get_type() == NodeType::LOWER && e.get_score() >= b) ||
++            (e.get_type() == NodeType::UPPER && e.get_score() <= a);
++        switch (e.get_type()) {
++        case NodeType::MISS: ++misses; break;
++        case NodeType::EXACT: ++hits; ++exact; break;
++        case NodeType::LOWER: ++hits; lower += e.get_score() >= b; tighten += e.get_score() > a; break;
++        case NodeType::UPPER: ++hits; upper += e.get_score() <= a; tighten += e.get_score() < b; break;
++        }
++    }
++    void miss(board key) {
++        if (ghosts.contains(key) && asked.insert(key).second) ++rerequest;
++    }
++    void write(board key, uint64_t slot, Entry old) {
++        if (old.is_empty()) ++fresh;
++        else if (old.is_equal(key)) ++same;
++        else ++evict;
++        if (slot % 128 == 43) {
++            if (!old.is_empty() && !old.is_equal(key)) {
++                ++sampled_evictions;
++                ghosts.insert(shadow.at(slot));
++            }
++            shadow[slot] = key;
++        }
++    }
++    void put(board key, uint64_t work) {
++        ghosts.erase(key);
++        if (asked.erase(key)) {
++            ++restored;
++            substantial += work >= 64;
++            restore_nodes += work;
++        }
++    }
++    void report() const {
++        for (size_t i = 0; i < std::size(depth); ++i) {
++            auto d = depth[i];
++            if (d.keys) std::cout << "holes," << i << ',' << d.keys << ',' << d.probes << ','
++                                  << d.cuts << ',' << d.stores << ',' << d.work << '\n';
++        }
++        std::cout << "calls,raw_sample,raw_unique,early,late,used_late,reused,hits,misses,"
++                     "exact_cut,lower_cut,upper_cut,tightened_bounds,new,same,evict,sampled_evictions,"
++                     "first_remiss,restored,restored_ge64,restore_child_nodes\n"
++                  << calls << ',' << raw_sample << ',' << raw_seen.size() << ',' << early << ',' << late
++                  << ',' << used_late << ',' << reused << ',' << hits << ',' << misses << ',' << exact
++                  << ',' << lower << ',' << upper << ',' << tighten << ',' << fresh << ',' << same
++                  << ',' << evict << ',' << sampled_evictions << ',' << rerequest << ',' << restored
++                  << ',' << substantial << ',' << restore_nodes << '\n';
++        for (int pass = 0; pass < 3; ++pass) {
++            for (int op = 0; op < 3; ++op) {
++                board sum = 0;
++                auto start = std::chrono::steady_clock::now();
++                for (int i = 0; i < 128; ++i)
++                    for (auto &p : corpus)
++                        sum += op == 0 ? p.num_moves() : op == 1 ? p.profile_dead() : p.profile_mirror();
++                auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++                    std::chrono::steady_clock::now() - start).count();
++                std::cout << "micro," << pass << ',' << op << ',' << corpus.size()*128 << ',' << ns
++                          << ',' << static_cast<uint64_t>(sum) << '\n';
++            }
++        }
++    }
++};
++inline StorageProfile profile;
+diff --git a/src/solver/table.cpp b/src/solver/table.cpp
+index 94a6eba..ed33329 100644
+--- a/src/solver/table.cpp
++++ b/src/solver/table.cpp
+@@ -1,4 +1,5 @@
+ #include "table.h"
++#include "storage_profile.h"
+ 
+ #include <algorithm>
+ #include <cassert>
+@@ -75,6 +76,7 @@ Entry Table::get(board hash) const noexcept {
+ 
+     // Otherwise we don't have the position in the table.
+     stats->lookup_miss();
++    profile.miss(hash);
+     return Entry();
+ }
+ 
+@@ -91,6 +93,7 @@ void Table::put(board hash, bool is_mirrored, int move, NodeType type, int score
+     }
+ 
+     // Store.
++    profile.put(hash, num_nodes);
+     store(hash, Entry(hash, move, type, score, num_nodes));
+ 
+     // Save significant results to the table file.
+@@ -208,6 +211,7 @@ void Table::store(board hash, Entry entry) noexcept {
+         && !table[index].is_equal(hash);
+ 
+     Entry current = table[index + offset];
++    profile.write(hash, index + offset, current);
+ 
+     // Update table statistics.
+     if (current.is_empty()) {
