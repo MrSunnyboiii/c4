@@ -20,7 +20,40 @@ Solver::Solver()
 }
 
 Solver::Solver(const Solver& solver)
-    : table(solver.table, std::make_shared<Stats>()), pool(table, progress) {
+    : opening_book(std::atomic_load(&solver.opening_book)),
+      table(solver.table, std::make_shared<Stats>()), pool(table, progress) {
+}
+
+bool Solver::load_opening_book(const std::string &path) {
+    auto next = OpeningBook::load(path);
+    bool loaded = bool(next);
+    std::atomic_store(&opening_book, std::move(next));
+    return loaded;
+}
+
+bool Solver::probe_opening_book(const Position &pos, int &score, int &move) const {
+    auto book = std::atomic_load(&opening_book);
+    return book && book->probe(pos, score, move);
+}
+
+size_t Solver::book_bytes() const {
+    auto book = std::atomic_load(&opening_book);
+    return book ? book->bytes() : 0;
+}
+
+Solver::ScoreMove Solver::score_move(const Position &pos) {
+    const uint64_t generation = cancel_generation.load();
+    // As in Pool::search, a score above the game's range signals cancellation.
+    constexpr ScoreMove cancelled{1001, -1, false};
+    int score, move;
+    if (probe_opening_book(pos, score, move))
+        return generation == cancel_generation ? ScoreMove{score, move, true} : cancelled;
+    score = solve(pos);
+    if (pos.is_game_over() || score < Position::MIN_SCORE || score > Position::MAX_SCORE)
+        return {score, -1, false};
+    if (generation != cancel_generation) return cancelled;
+    move = get_best_move(pos, score);
+    return move >= 0 && generation == cancel_generation ? ScoreMove{score, move, false} : cancelled;
 }
 
 int Solver::solve(const Position &pos) {
@@ -94,7 +127,9 @@ int Solver::get_best_move(const Position &pos_orig, int score) {
 
         // Validate the move stored in the table is the best move.
         board before_move = pos.move(table_move);
-        int table_score = -solve(pos, -score, -score + 1);
+        int child = solve(pos, -score, -score + 1);
+        if (child > Position::MAX_SCORE) return -1;
+        int table_score = -child;
         pos.unmove(before_move);
 
         // The table doesn't always store the best move to play. If this is the case,
@@ -109,7 +144,9 @@ int Solver::get_best_move(const Position &pos_orig, int score) {
     for (int move = 0; move < BOARD_WIDTH; move++) {
         if (pos.is_move_valid(move)) {
             board before_move = pos.move(move);
-            int child_score = -solve(pos, -score, -score + 1);
+            int child = solve(pos, -score, -score + 1);
+            if (child > Position::MAX_SCORE) return -1;
+            int child_score = -child;
             pos.unmove(before_move);
 
             if (child_score >= score) {
@@ -130,10 +167,12 @@ int Solver::get_principal_variation(const Position &pos, std::vector<int> &moves
     assert(moves.size() == 0);
 
     int score = solve(pos);
+    if (score > Position::MAX_SCORE && !pos.is_game_over()) return 0;
 
     Position pv = Position(pos);
     while (!pv.is_game_over()) {
         int best_move = get_best_move(pv, score);
+        if (best_move < 0) break;
 
         moves.push_back(best_move);
         pv.move(best_move);

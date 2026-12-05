@@ -1,0 +1,279 @@
+{
+  "seed": 8209,
+  "games": 2,
+  "reps": 1,
+  "books": {
+    "8388608-shallow-flat.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "shallow",
+      "unused": 8388534,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "8388608-shallow-heights.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "shallow",
+      "unused": 8388543,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "8388608-expensive-flat.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "expensive",
+      "unused": 8388534,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "8388608-expensive-heights.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "expensive",
+      "unused": 8388543,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "8388608-weighted-flat.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 54,
+      "checksum": 2960978907,
+      "codec": "flat",
+      "entries": 3,
+      "index_bytes": 0,
+      "policy": "weighted",
+      "unused": 8388554,
+      "sha256": "8e3ce00b5b93913175c3b9430088cbb153f83a4ac8dd25cbb3bea47d2e80af0e"
+    },
+    "8388608-weighted-heights.c4ob": {
+      "budget": 8388608,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 55,
+      "checksum": 3652378262,
+      "codec": "heights",
+      "entries": 3,
+      "index_bytes": 16,
+      "policy": "weighted",
+      "unused": 8388553,
+      "sha256": "9d8ef6e8865bd4d6de6ca5a1ec5f0239b5701a0e03835343741920261bb928b6"
+    },
+    "16777216-shallow-flat.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "shallow",
+      "unused": 16777142,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "16777216-shallow-heights.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "shallow",
+      "unused": 16777151,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "16777216-expensive-flat.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "expensive",
+      "unused": 16777142,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "16777216-expensive-heights.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "expensive",
+      "unused": 16777151,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "16777216-weighted-flat.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 54,
+      "checksum": 2960978907,
+      "codec": "flat",
+      "entries": 3,
+      "index_bytes": 0,
+      "policy": "weighted",
+      "unused": 16777162,
+      "sha256": "8e3ce00b5b93913175c3b9430088cbb153f83a4ac8dd25cbb3bea47d2e80af0e"
+    },
+    "16777216-weighted-heights.c4ob": {
+      "budget": 16777216,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 55,
+      "checksum": 3652378262,
+      "codec": "heights",
+      "entries": 3,
+      "index_bytes": 16,
+      "policy": "weighted",
+      "unused": 16777161,
+      "sha256": "9d8ef6e8865bd4d6de6ca5a1ec5f0239b5701a0e03835343741920261bb928b6"
+    },
+    "33554432-shallow-flat.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "shallow",
+      "unused": 33554358,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "33554432-shallow-heights.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "shallow",
+      "unused": 33554367,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "33554432-expensive-flat.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 74,
+      "checksum": 797936055,
+      "codec": "flat",
+      "entries": 5,
+      "index_bytes": 0,
+      "policy": "expensive",
+      "unused": 33554358,
+      "sha256": "9c7d1d6e1d3385c61f1aab9acf0732201611274d033022375f3a0581405f185e"
+    },
+    "33554432-expensive-heights.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 4
+      },
+      "bytes": 65,
+      "checksum": 1537881095,
+      "codec": "heights",
+      "entries": 5,
+      "index_bytes": 16,
+      "policy": "expensive",
+      "unused": 33554367,
+      "sha256": "6d686289f8ce008994a6e29ef739f228990280182931bc7e945bf53bc83e8bd1"
+    },
+    "33554432-weighted-flat.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 54,
+      "checksum": 2960978907,
+      "codec": "flat",
+      "entries": 3,
+      "index_bytes": 0,
+      "policy": "weighted",
+      "unused": 33554378,
+      "sha256": "8e3ce00b5b93913175c3b9430088cbb153f83a4ac8dd25cbb3bea47d2e80af0e"
+    },
+    "33554432-weighted-heights.c4ob": {
+      "budget": 33554432,
+      "by_ply": {
+        "0": 1,
+        "1": 2
+      },
+      "bytes": 55,
+      "checksum": 3652378262,
+      "codec": "heights",
+      "entries": 3,
+      "index_bytes": 16,
+      "policy": "weighted",
+      "unused": 33554377,
+      "sha256": "9d8ef6e8865bd4d6de6ca5a1ec5f0239b5701a0e03835343741920261bb928b6"
+    }
+  },
+  "probe_sha256": "c10a6ed3a399697e99d349145c75110659da4f34b9a5dd80d171c4dbc1008206",
+  "reach_sha256": "5cfe01645b20b4885f96efc195ca42959d8cfdaab857bd3995bbf04091aa534f"
+}

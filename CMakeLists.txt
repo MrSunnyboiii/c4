@@ -73,7 +73,7 @@ if (MODE MATCHES "WASM")
     target_compile_options(solver PUBLIC -O3 -flto -sUSE_PTHREADS=1)
     target_link_options(solver PUBLIC -O3 -flto -sUSE_PTHREADS=1
         -lembind -sWASM=1 -sWASM_BIGINT -sINITIAL_MEMORY=${WASM_INITIAL_MEMORY}
-        -sMODULARIZE=1 -sEXPORT_NAME=${WASM_EXPORT_NAME}
+        -sMODULARIZE=1 -sEXPORT_NAME=${WASM_EXPORT_NAME} -sEXPORTED_RUNTIME_METHODS=FS
         --js-library ${JS_LIBRARY})
 
     # Move compiled output to the UI directory.
@@ -84,6 +84,7 @@ endif()
 
 # Setup targets.
 add_executable(book "${CMAKE_SOURCE_DIR}/src/book.cpp")
+add_executable(book_probe EXCLUDE_FROM_ALL "${CMAKE_SOURCE_DIR}/scripts/book_probe.cpp")
 add_executable(benchmark "${CMAKE_SOURCE_DIR}/scripts/benchmark.cpp")
 add_executable(c4 "${CMAKE_SOURCE_DIR}/src/c4.cpp")
 add_executable(play "${CMAKE_SOURCE_DIR}/src/play.cpp")
@@ -95,6 +96,7 @@ add_executable(pairing_probe EXCLUDE_FROM_ALL "${CMAKE_SOURCE_DIR}/research/pair
 add_library(solver OBJECT ${SRCS})
 target_compile_definitions(solver PUBLIC ${SETTINGS_OVERRIDES})
 target_link_libraries(book PRIVATE solver)
+target_link_libraries(book_probe PRIVATE solver)
 target_link_libraries(benchmark PRIVATE solver)
 target_link_libraries(c4 PRIVATE solver)
 target_link_libraries(play PRIVATE solver)

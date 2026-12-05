@@ -116,6 +116,10 @@ Keep the board, compiler flags, thread count, table size and book settings the
 same when comparing builds. Measure memory and CPU time externally, e.g. with
 `/usr/bin/time -v` on Linux.
 
+For an opt-in, read-only **binary opening book** for exact score plus one
+optimal column, see the [generator, format, and measured budget comparison](research/opening-book/README.md).
+This is independent of the legacy CSV `book` executable and does not occupy TT slots.
+
 ### Web UI builds
 
 `cmake -DMODE=WASM` builds the browser (Emscripten) version of the solver as a

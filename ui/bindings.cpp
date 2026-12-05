@@ -21,17 +21,14 @@ extern "C" {
 // the callback.
 void solve_async(Solver &solver, const Position &pos) {
     std::thread([&solver, pos]() {
-        int score = solver.solve(pos);
+        auto result = solver.score_move(pos);
 
         // The score returned will indicate either a game over, a cancelled solve,
         // or a successfully solved position. Invoke the correct callback.
         if (pos.is_game_over()) {
-            win_callback(score);
-        } else if (Position::MIN_SCORE <= score && score <= Position::MAX_SCORE) {
-            int best_move = solver.get_best_move(pos, score);
-            int moves_left = pos.moves_left(score);
-
-            solve_callback(score, best_move, moves_left);
+            win_callback(result.score);
+        } else if (result.move >= 0) {
+            solve_callback(result.score, result.move, pos.moves_left(result.score));
         } else {
             cancelled_callback();
         }
@@ -50,9 +47,16 @@ EMSCRIPTEN_BINDINGS(solver_module) {
     constant("BOARD_HEIGHT", BOARD_HEIGHT);
 
     function("solve_async", &solve_async);
+    value_object<Solver::ScoreMove>("ScoreMove")
+        .field("score", &Solver::ScoreMove::score)
+        .field("move", &Solver::ScoreMove::move)
+        .field("hit", &Solver::ScoreMove::hit);
     class_<Solver>("Solver")
         .constructor<>()
         .function("cancel", &Solver::cancel)
+        .function("score_move", &Solver::score_move)
+        .function("load_opening_book", &Solver::load_opening_book)
+        .function("book_bytes", &Solver::book_bytes)
         .function("get_settings_string", &Solver::get_settings_string)
         ;
 
