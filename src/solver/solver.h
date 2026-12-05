@@ -1,9 +1,11 @@
 #ifndef SOLVER_H_
 #define SOLVER_H_
 
+#include <atomic>
 #include <string>
 #include <memory>
 
+#include "opening_book.h"
 #include "parallel/pool.h"
 #include "position.h"
 #include "settings.h"
@@ -12,14 +14,24 @@
 
 class Solver {
    public:
+    struct ScoreMove {
+        int score;
+        int move;
+        bool hit;
+    };
+
     Solver();
     Solver(const Solver &solver);
 
     int solve_weak(const Position &pos);
     int solve(const Position &pos);
     int solve(const Position &pos, int lower, int upper);
+    ScoreMove score_move(const Position &pos);
+    bool load_opening_book(const std::string &path);
+    bool probe_opening_book(const Position &pos, int &score, int &move) const;
+    size_t book_bytes() const;
 
-    void cancel() { pool.cancel(); }
+    void cancel() { ++cancel_generation; pool.cancel(); }
 
     int get_best_move(const Position &pos, int score);
     int get_principal_variation(const Position &pos, std::vector<int> &moves);
@@ -32,6 +44,8 @@ class Solver {
     std::string get_settings_string();
 
    private:
+    std::atomic<uint64_t> cancel_generation{0};
+    std::shared_ptr<const OpeningBook> opening_book;
     std::shared_ptr<Progress> progress{std::make_shared<Progress>()};
     
     // Every worker will make a copy of this table. This will give
