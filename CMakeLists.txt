@@ -91,6 +91,7 @@ add_executable(play "${CMAKE_SOURCE_DIR}/src/play.cpp")
 add_executable(random "${CMAKE_SOURCE_DIR}/src/random.cpp")
 add_executable(test ${TSTS})
 add_executable(pairing_probe EXCLUDE_FROM_ALL "${CMAKE_SOURCE_DIR}/research/pairing/probe.cpp")
+add_executable(storage_probe EXCLUDE_FROM_ALL research/storage/probe.cpp research/storage/identity.cpp)
 
 # All executables need to be linked with the solver lib.
 add_library(solver OBJECT ${SRCS})
@@ -103,6 +104,7 @@ target_link_libraries(play PRIVATE solver)
 target_link_libraries(random PRIVATE solver)
 target_link_libraries(test PRIVATE solver)
 target_link_libraries(pairing_probe PRIVATE solver)
+target_link_libraries(storage_probe PRIVATE solver)
 
 # Add compiler settings depending on target machine and $MODE.
 if (MSVC)

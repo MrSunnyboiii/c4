@@ -1,0 +1,45 @@
+diff --git a/src/solver/search.cpp b/src/solver/search.cpp
+index dafd21d..74f8611 100644
+--- a/src/solver/search.cpp
++++ b/src/solver/search.cpp
+@@ -124,10 +124,17 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+     int original_beta = beta;
+ 
+     // Prefetch the position's entry.
+-    if (!node.did_lookup) {
++#ifdef C4_SKIP_SHALLOW_TT
++    const bool use_table = BOARD_WIDTH * BOARD_HEIGHT - node.pos.num_moves() > 10;
++#else
++    constexpr bool use_table = true;
++#endif
++#ifndef C4_DEFER_TABLE_KEY
++    if (use_table && !node.did_lookup) {
+         node.hash = node.pos.hash(node.is_mirrored);
+         table.prefetch(node.hash);
+     }
++#endif
+ 
+     // If there are too few empty spaces left on the board for the player to win, then the best
+     // score possible is a draw.
+@@ -198,7 +205,10 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+ 
+     // Check if this state has already been seen.
+     int table_move = -1;
+-    if (!node.did_lookup) {
++    if (use_table && !node.did_lookup) {
++#ifdef C4_DEFER_TABLE_KEY
++        node.hash = node.pos.hash(node.is_mirrored);
++#endif
+         node.entry = table.get(node.hash);
+     }
+     switch (node.entry.get_type()) {
+@@ -271,7 +281,8 @@ int Search::negamax(Node &node, int alpha, int beta, int score_jitter) noexcept
+     // Store the result in the transposition table.
+     NodeType type = get_node_type(value, original_alpha, original_beta, node.entry);
+     unsigned long long num_child_nodes = stats->get_num_nodes() - prev_num_nodes;
+-    table.put(node.hash, node.is_mirrored, best_move_col, type, value, num_child_nodes);
++    if (use_table)
++        table.put(node.hash, node.is_mirrored, best_move_col, type, value, num_child_nodes);
+ 
+     // Update statistics.
+     stats->new_interior_node(type);

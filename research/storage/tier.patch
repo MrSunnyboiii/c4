@@ -1,0 +1,92 @@
+diff --git a/src/solver/entry.h b/src/solver/entry.h
+index 9a59c56..6a22559 100644
+--- a/src/solver/entry.h
++++ b/src/solver/entry.h
+@@ -1,6 +1,7 @@
+ #ifndef ENTRY_H_
+ #define ENTRY_H_
+ 
++#include <algorithm>
+ #include <cstdint>
+ 
+ #include "position.h"
+@@ -22,6 +23,17 @@ class Entry {
+     NodeType get_type() const noexcept;
+     int get_work() const noexcept;
+ 
++    // If two keys share a tag, their difference is a multiple of 2^HASH_BITS.
++    // Two adjacent probes can overlap even when their home slots differ by one.
++    static constexpr bool supports_adjacent_slots(uint64_t modulus) noexcept {
++        if (modulus <= 1 || !(modulus & 1)) return false;
++        uint64_t k = 1;
++        for (int i = 0; i < HASH_BITS; ++i)
++            k = (k >> 1) + ((k & 1) ? (modulus >> 1) + 1 : 0);
++        constexpr board max_key = ~board{0} >> (8 * sizeof(board) - HASH_SIZE);
++        return (max_key >> HASH_BITS) < std::min(k, modulus - k);
++    }
++
+    private:
+     // An entry contains the following information packed in 64 bits.
+     //    bits: data
+diff --git a/src/solver/table.cpp b/src/solver/table.cpp
+index 94a6eba..d5e0c73 100644
+--- a/src/solver/table.cpp
++++ b/src/solver/table.cpp
+@@ -16,6 +16,31 @@
+ #include "settings.h"
+ #include "util/os.h"
+ 
++static inline uint64_t home_slot(board key) noexcept {
++#ifdef C4_LOCAL_TABLE_TIER
++    // Each region has its own final overflow slot. Fall back if splitting
++    // would invalidate the partial-tag identity proof for either region.
++    constexpr uint64_t hot = 262139;
++    constexpr uint64_t main = NUM_TABLE_ENTRIES - hot - 1;
++    constexpr bool split = NUM_TABLE_ENTRIES > 2 * hot && Entry::supports_adjacent_slots(hot)
++                           && Entry::supports_adjacent_slots(main);
++    static_assert(split || Entry::supports_adjacent_slots(NUM_TABLE_ENTRIES),
++                  "No safe modulus for adjacent-slot TT lookup");
++    if constexpr (split) {
++        constexpr board headers = [] {
++            board mask = 0;
++            for (int i = 0; i < BOARD_WIDTH; ++i)
++                mask |= board{1} << (BOARD_HEIGHT + i * (BOARD_HEIGHT + 1));
++            return mask;
++        }();
++        board full = key & headers;
++        if (full & (full - 1)) return static_cast<uint64_t>(key % hot);
++        return hot + 1 + static_cast<uint64_t>(key % main);
++    }
++#endif
++    return static_cast<uint64_t>(key % NUM_TABLE_ENTRIES);
++}
++
+ static std::filesystem::path get_table_filepath() {
+     std::string name = "table-" + std::to_string(BOARD_WIDTH) + "x" + std::to_string(BOARD_HEIGHT) + ".csv";
+ 
+@@ -51,14 +76,14 @@ void Table::clear() {
+ void Table::prefetch(board hash) const noexcept {
+     assert(hash != 0);
+ 
+-    uint64_t index = static_cast<uint64_t>(hash % NUM_TABLE_ENTRIES);
++    uint64_t index = home_slot(hash);
+     os_prefetch(table.get() + index);
+ }
+ 
+ Entry Table::get(board hash) const noexcept {
+     assert(hash != 0);
+ 
+-    uint64_t index = static_cast<uint64_t>(hash % NUM_TABLE_ENTRIES);
++    uint64_t index = home_slot(hash);
+ 
+     // Check if either of the two entries contain the position.
+     Entry entry_1 = table[index];
+@@ -203,7 +228,7 @@ void Table::load_book_file() {
+ 
+ void Table::store(board hash, Entry entry) noexcept {
+     // Overwrite the entry which required the least amount of work to compute.
+-    uint64_t index = static_cast<uint64_t>(hash % NUM_TABLE_ENTRIES);
++    uint64_t index = home_slot(hash);
+     int offset = (table[index + 1].is_equal(hash) || table[index + 1].get_work() < table[index].get_work())
+         && !table[index].is_equal(hash);
+ 
