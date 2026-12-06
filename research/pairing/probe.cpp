@@ -26,7 +26,7 @@ static Position replay(const std::string &history) {
     return p;
 }
 
-static void measure_cost(bool cap) {
+static void measure_cost(bool cap, bool four) {
     std::vector<Position> positions;
 #ifdef C4_CAPPED_PAIRING
     std::vector<board> threats;
@@ -36,7 +36,7 @@ static void measure_cost(bool cap) {
     std::string history;
     while (std::getline(std::cin, history)) {
         Position p = replay(history);
-        if (!p.is_game_over() && ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1) == cap) {
+        if (!p.is_game_over() && (four || ((BOARD_WIDTH * BOARD_HEIGHT - p.num_moves()) & 1) == cap)) {
 #ifdef C4_CAPPED_PAIRING
             if (cap) {
                 board t = p.find_opponent_threats();
@@ -53,6 +53,12 @@ static void measure_cost(bool cap) {
         long long checksum = 0;
         auto start = std::chrono::steady_clock::now();
         for (size_t i = 0; i < passes; ++i) {
+#ifdef C4_FOUR_REPLY
+            if (four && evaluate) {
+                for (const auto &p : positions) checksum += p.four_reply_nonloss();
+                continue;
+            }
+#endif
 #ifdef C4_CAPPED_PAIRING
             if (cap && evaluate) {
                 for (size_t j = 0; j < positions.size(); ++j)
@@ -72,16 +78,49 @@ static void measure_cost(bool cap) {
 
 int main(int argc, char **argv) {
     std::string mode = argc == 2 ? argv[1] : "";
-    if (mode == "cost" || mode == "cost-cap") {
-        measure_cost(mode == "cost-cap");
+    if (mode == "cost" || mode == "cost-cap"
+#ifdef C4_FOUR_REPLY
+            || mode == "cost-four"
+#endif
+            ) {
+        measure_cost(mode == "cost-cap", mode == "cost-four");
         return 0;
     }
-    if (mode != "bench" && mode != "verify" && mode != "bounds" && mode != "cancel")
-        throw std::invalid_argument("expected bench, verify, bounds, cancel, cost or cost-cap");
+    if (mode != "bench" && mode != "verify" && mode != "bounds" && mode != "cancel"
+            && mode != "keys" && mode != "cold"
+#ifdef C4_FOUR_REPLY
+            && mode != "reply"
+#endif
+            )
+        throw std::invalid_argument("unknown probe mode: " + mode);
     Solver solver;
     std::string history;
     while (std::getline(std::cin, history)) {
         Position p = replay(history);
+        if (mode == "keys") {
+            bool mirrored;
+            board key = p.hash(mirrored);
+            if constexpr (IS_128_BIT_BOARD)
+                std::cout << static_cast<uint64_t>((key >> 32) >> 32) << ':';
+            std::cout << static_cast<uint64_t>(key) << '\n';
+            continue;
+        }
+#ifdef C4_FOUR_REPLY
+        if (mode == "reply") {
+            if (p.is_game_over()) std::cout << "NA\n";
+            else std::cout << p.four_reply_nonloss() << '\n';
+            continue;
+        }
+#endif
+        if (mode == "cold") {
+            solver.clear_state();
+            auto start = std::chrono::steady_clock::now();
+            int value = solver.solve(p);
+            auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - start).count();
+            std::cout << value << ',' << solver.get_merged_stats().get_num_nodes() << ',' << ns << '\n';
+            continue;
+        }
         if (mode == "cancel") {
             auto result = std::async(std::launch::async, [&] { return solver.solve(p); });
             while (result.wait_for(std::chrono::milliseconds(2)) != std::future_status::ready)

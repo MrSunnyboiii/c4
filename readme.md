@@ -12,6 +12,10 @@ I've extended these results by solving the game on all board sizes where $w$ + $
 
 ## Results
 
+[Four-column search reductions](research/four/README.md): a constructive draw
+certificate, exact-score validation, and cold-search measurements. The
+experimental `FOUR_REPLY` option is off by default.
+
 ### Outcome
 
 The table below shows which player will win of a game of Connect 4 if both players play
