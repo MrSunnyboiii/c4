@@ -1,6 +1,10 @@
 #include "position.h"
 
 #include <cassert>
+#ifdef C4_FOUR_REPLY
+#include <array>
+#include <bit>
+#endif
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -379,6 +383,90 @@ board Position::find_forced_move(board opponent_wins, board non_losing_moves) co
 int Position::upper_bound_from_pairs() const noexcept {
     return evaluate_pairs<false>(nullptr);
 }
+
+#ifdef C4_FOUR_REPLY
+namespace {
+static_assert(BOARD_WIDTH == 4 && BOARD_HEIGHT >= 4 && BOARD_HEIGHT <= 10);
+constexpr int radix = BOARD_HEIGHT + 1;
+constexpr int step[] = {1, radix, radix * radix, radix * radix * radix};
+constexpr int state_count = radix * step[3];
+constexpr int special = BOARD_HEIGHT % 2; // cross in (0,1) or (1,2)
+constexpr int priority[] = {0, 3, 1, 2};
+constexpr Direction directions[] = {Direction::VERTICAL, Direction::HORIZONTAL,
+    Direction::NEGATIVE_DIAGONAL, Direction::POSITIVE_DIAGONAL};
+using Anchors = std::array<board, 4>;
+
+struct ReplyTable {
+    // Indexed by heights alone. An anchor survives if some attack sequence
+    // fills the board without a reply landing in that segment.
+    std::array<Anchors, state_count> danger{};
+    ReplyTable() {
+        for (int i = state_count - 1; i >= 0; --i) {
+            int h[4], ply = 0;
+            for (int c = 0; c < 4; ++c) {
+                h[c] = i / step[c] % radix;
+                ply += h[c];
+            }
+            if (ply >= 4 * BOARD_HEIGHT - 1) {
+                danger[i].fill(~board{0});
+                continue;
+            }
+            for (int x = 0; x < 4; ++x) {
+                if (h[x] == BOARD_HEIGHT) continue;
+                int y = x;
+                if (!(ply & 1) && (x == special || x == special + 1)
+                        && !h[special] && !h[special + 1]) {
+                    y = 2 * special + 1 - x;
+                } else if (h[x] + 1 == BOARD_HEIGHT) {
+                    for (int j = 0; j < 4; ++j) {
+                        int c = (BOARD_HEIGHT % 2 && !(ply & 1)) ? priority[j] : j;
+                        if (c != x && h[c] < BOARD_HEIGHT) {
+                            y = c;
+                            break;
+                        }
+                    }
+                }
+                board reply = board{1} << (y * radix + h[y] + (x == y));
+                const auto &child = danger[i + step[x] + step[y]];
+                for (int d = 0; d < 4; ++d) {
+                    int s = static_cast<int>(directions[d]);
+                    board blocked = reply | (reply << s);
+                    blocked |= blocked << (2 * s);
+                    danger[i][d] |= child[d] & ~blocked;
+                }
+            }
+        }
+    }
+};
+
+template <Direction dir>
+board exposed_lines(board possible, board shadow) noexcept {
+    return has_won_in_direction<dir>(possible) & ~has_won_in_direction<dir>(shadow);
+}
+} // namespace
+
+bool Position::four_reply_nonloss() const noexcept {
+    static const ReplyTable table;
+    board headers = (b0 | b1) + BOTTOM_ROW;
+    int index = 0;
+    for (int c = 0; c < 4; ++c)
+        index += step[c] * std::countr_zero(headers >> (c * radix));
+    const auto &d = table.danger[index];
+    board possible = VALID_CELLS & ~b1;
+    if (has_won_in_direction<Direction::VERTICAL>(possible) & d[0]) return false;
+
+    // If A completes a line above a guaranteed B shadow, B won earlier.
+    board empty = possible & ~b0;
+    if (!(moves_played & 1)) {
+        constexpr board bases = (board{1} | (board{1} << radix)) << (special * radix);
+        if ((empty & bases) == bases) empty &= ~bases;
+    }
+    board shadow = (empty | b1) << 1;
+    return !(d[1] & exposed_lines<Direction::HORIZONTAL>(possible, shadow))
+        && !(d[2] & exposed_lines<Direction::NEGATIVE_DIAGONAL>(possible, shadow))
+        && !(d[3] & exposed_lines<Direction::POSITIVE_DIAGONAL>(possible, shadow));
+}
+#endif
 
 #ifdef C4_PROFILE_PAIRING
 int Position::upper_bound_from_pairs(PairDecision &decision) const noexcept {

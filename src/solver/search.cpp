@@ -389,6 +389,12 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
 #endif
     }
 
+#ifdef C4_FOUR_REPLY
+    if (alpha >= 0 && node.pos.four_reply_nonloss()) {
+        is_static = true;
+        return 0;
+    }
+#endif
     // If we do not have a forced move then this position cannot be statically evaluated.
     // Do a table lookup to see if we can tighten search bounds.
     if (node.pos.num_moves() < ENHANCED_TABLE_CUTOFF_PLIES) {
