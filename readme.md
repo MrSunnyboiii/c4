@@ -15,6 +15,8 @@ I've extended these results by solving the game on all board sizes where $w$ + $
 [Four-column search reductions](research/four/README.md): a constructive draw
 certificate, exact-score validation, and cold-search measurements. The
 experimental `FOUR_REPLY` option is off by default.
+The [wider-board follow-up](research/wide/README.md) tests a separate
+`LOCAL_REPLY` bound on five and seven columns.
 
 ### Outcome
 

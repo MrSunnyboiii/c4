@@ -1,0 +1,4 @@
+{"shape": [5, 4], "states": 15484, "D": 7967, "live": 12790, "literal_nonloss": 7594, "ref": 7175, "local": 7175, "new": 3466, "shadow_new": 2705, "different_optimum": 342, "W": 3996, "L": 3521, "oracle_states": 15484}
+{"shape": [5, 5], "states": 25043, "D": 6835, "live": 17639, "literal_nonloss": 6636, "ref": 6019, "local": 6019, "new": 2909, "shadow_new": 2221, "different_optimum": 423, "W": 9068, "L": 9140, "oracle_states": 25043}
+{"shape": [4, 5], "states": 1384, "D": 951, "live": 1110, "literal_nonloss": 851, "ref": 837, "local": 837, "new": 445, "shadow_new": 367, "different_optimum": 51, "W": 222, "L": 211, "oracle_states": 1384}
+{"shape": [7, 5], "states": 120, "D": 16, "live": 78, "literal_nonloss": 15, "ref": 12, "local": 12, "new": 4, "shadow_new": 4, "different_optimum": 0, "L": 50, "W": 54, "oracle_states": 5748}

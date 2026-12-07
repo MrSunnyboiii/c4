@@ -1,6 +1,10 @@
 #include "position.h"
 
 #include <cassert>
+#ifdef C4_LOCAL_REPLY
+#include "local_reply.h"
+#include <bit>
+#endif
 #ifdef C4_FOUR_REPLY
 #include <array>
 #include <bit>
@@ -383,6 +387,52 @@ board Position::find_forced_move(board opponent_wins, board non_losing_moves) co
 int Position::upper_bound_from_pairs() const noexcept {
     return evaluate_pairs<false>(nullptr);
 }
+
+#ifdef C4_LOCAL_REPLY
+static const local_reply::Table &local_table() {
+    static const local_reply::Table t;
+    return t;
+}
+
+size_t Position::init_local_reply() noexcept {
+    (void)local_table();
+    return sizeof(local_reply::Table);
+}
+
+bool Position::local_reply_nonloss() const noexcept {
+    using namespace local_reply;
+    board possible = VALID_CELLS & ~b1, empty = possible & ~b0;
+    int total = W * H - moves_played;
+    constexpr board bases = (board{1} | (board{1} << R)) << (special * R);
+    if (!(total & 1) && (empty & bases) == bases) empty &= ~bases;
+    board shadow = (empty | b1) << 1;
+    auto exposed = [possible, shadow]<Direction d>() {
+        return has_won_in_direction<d>(possible) & ~has_won_in_direction<d>(shadow);
+    };
+    board v = has_won_in_direction<Direction::VERTICAL>(possible);
+    board h = exposed.operator()<Direction::HORIZONTAL>();
+    board n = exposed.operator()<Direction::NEGATIVE_DIAGONAL>();
+    board p = exposed.operator()<Direction::POSITIVE_DIAGONAL>();
+    board headers = (b0 | b1) + BOTTOM_ROW;
+    int holes[W];
+    for (int c = 0; c < W; ++c) holes[c] = H - std::countr_zero(headers >> (c*R));
+    for (int s = 0; s <= M; ++s) {
+        int outside = total, index = 0;
+        for (int c = 0; c < 4; ++c) {
+            outside -= holes[s+c];
+            index += holes[s+c]*steps[c];
+        }
+        const auto &d = local_table().windows[s][index + outside*steps[4]];
+        // A nonvertical line is anchored in the last column of its window.
+        constexpr board last = FIRST_COLUMN << (3*R);
+        board verts = s ? last : (board{1} << (4*R))-1;
+        int shift = s*R;
+        if (((v >> shift) & verts & d[0]) || ((h >> shift) & last & d[1]) ||
+            ((n >> shift) & last & d[2]) || ((p >> shift) & last & d[3])) return false;
+    }
+    return true;
+}
+#endif
 
 #ifdef C4_FOUR_REPLY
 namespace {
