@@ -1,0 +1,13 @@
+parity,history,pairs,priority,reason
+even,-,12,12034,middle pair with own overflow
+odd,-,12,12034,same policy different ceiling parity
+both,-,01,01234,outer pair with own overflow
+both,-,12,04132,middle pair with outer overflow reserves
+both,-,-,04132,no cross
+even,0,-,01234,fewest surviving training targets then lexical tie
+even,1,-,01234,fewest surviving training targets then lexical tie
+even,2,-,01234,fewest surviving training targets then lexical tie
+odd,0,01.23,01423,fewest surviving training targets then lexical tie
+odd,1,01.24,03124,fewest surviving training targets then lexical tie
+odd,2,-,01324,fewest surviving training targets then lexical tie
+odd,2,01.34,01234,preplayed middle and two cross pairs
