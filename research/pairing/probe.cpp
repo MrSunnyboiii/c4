@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <future>
 #include <iostream>
 #include <stdexcept>
@@ -10,6 +12,31 @@
 #endif
 
 #include "../../src/solver/solver.h"
+
+#ifdef C4_REPLY_COUNTS
+static unsigned long long attempts[BOARD_WIDTH * BOARD_HEIGHT + 1], cuts[BOARD_WIDTH * BOARD_HEIGHT + 1];
+bool record_local_reply(const Position &p, bool cut) {
+    static const bool observe_only = std::getenv("C4_OBSERVE_ONLY") != nullptr;
+    static const bool trace = std::getenv("C4_REPLY_TRACE") != nullptr;
+    int ply = p.num_moves();
+    ++attempts[ply];
+    cuts[ply] += cut;
+    if (trace) {
+        Position copy = p;
+        uint64_t a = 0, b = 0;
+        for (int y = 0; y < BOARD_HEIGHT; ++y)
+            for (int x = 0; x < BOARD_WIDTH; ++x) {
+                auto bit = uint64_t{1} << (y*BOARD_WIDTH+x);
+                int color = copy.get_player(y,x);
+                if (color == -1) a |= bit;
+                if (color == 1) b |= bit;
+            }
+        if (ply & 1) std::swap(a,b);
+        std::cerr << a << ',' << b << ',' << cut << '\n';
+    }
+    return cut && !observe_only;
+}
+#endif
 
 // One zero-based history per line; A = column 10, "-" = empty.
 static Position replay(const std::string &history) {
@@ -78,6 +105,19 @@ static void measure_cost(bool cap, bool four) {
 
 int main(int argc, char **argv) {
     std::string mode = argc == 2 ? argv[1] : "";
+#ifdef C4_LOCAL_REPLY
+    if (mode == "ready-bench") {
+        Position::init_local_reply();
+        mode = "bench";
+    }
+    if (mode == "init-local") {
+        auto start = std::chrono::steady_clock::now();
+        auto bytes = Position::init_local_reply();
+        std::cout << bytes << ',' << std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now()-start).count() << '\n';
+        return 0;
+    }
+#endif
     if (mode == "cost" || mode == "cost-cap"
 #ifdef C4_FOUR_REPLY
             || mode == "cost-four"
@@ -88,6 +128,9 @@ int main(int argc, char **argv) {
     }
     if (mode != "bench" && mode != "verify" && mode != "bounds" && mode != "cancel"
             && mode != "keys" && mode != "cold"
+#ifdef C4_LOCAL_REPLY
+            && mode != "local"
+#endif
 #ifdef C4_FOUR_REPLY
             && mode != "reply"
 #endif
@@ -97,6 +140,13 @@ int main(int argc, char **argv) {
     std::string history;
     while (std::getline(std::cin, history)) {
         Position p = replay(history);
+#ifdef C4_LOCAL_REPLY
+        if (mode == "local") {
+            if (p.is_game_over()) std::cout << "NA\n";
+            else std::cout << p.local_reply_nonloss() << '\n';
+            continue;
+        }
+#endif
         if (mode == "keys") {
             bool mirrored;
             board key = p.hash(mirrored);
@@ -114,11 +164,19 @@ int main(int argc, char **argv) {
 #endif
         if (mode == "cold") {
             solver.clear_state();
+#ifdef C4_REPLY_COUNTS
+            std::fill(std::begin(attempts), std::end(attempts), 0);
+            std::fill(std::begin(cuts), std::end(cuts), 0);
+#endif
             auto start = std::chrono::steady_clock::now();
             int value = solver.solve(p);
             auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
                 std::chrono::steady_clock::now() - start).count();
             std::cout << value << ',' << solver.get_merged_stats().get_num_nodes() << ',' << ns << '\n';
+#ifdef C4_REPLY_COUNTS
+            for (int i = 0; i <= BOARD_HEIGHT*BOARD_WIDTH; ++i)
+                if (attempts[i]) std::cout << i << ',' << attempts[i] << ',' << cuts[i] << '\n';
+#endif
             continue;
         }
         if (mode == "cancel") {

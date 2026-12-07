@@ -1,0 +1,4 @@
+{"shape": [5, 4], "heights": 3125, "segments": 17, "strict": 0, "extra_endpoints": 0, "witness": null}
+{"shape": [5, 5], "heights": 7776, "segments": 28, "strict": 0, "extra_endpoints": 0, "witness": null}
+{"shape": [4, 5], "heights": 1296, "segments": 17, "strict": 0, "extra_endpoints": 0, "witness": null}
+{"shape": [7, 5], "heights": 279936, "segments": 50, "strict": 172569, "extra_endpoints": 638529, "witness": [0, [0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 1]]}

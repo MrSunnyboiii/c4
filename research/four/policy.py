@@ -8,16 +8,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pairing"))
 from oracle import Game
 
 
-def policy(g, pair, order):
+def policy(g, pair, order, *, danger_only=False):
     h = g.h
     members = {(x, y): sum(1 << i for i, (*_, m) in enumerate(g.lines)
-                           if m & g.cell(x, y)) for x in range(4) for y in range(h)}
+                           if m & g.cell(x, y)) for x in range(g.w) for y in range(h)}
     all_lines = (1 << len(g.lines)) - 1
 
     @cache
     def vulnerable(heights):
         result = 0
-        for x in range(4):
+        for x in range(g.w):
             if heights[x] == h:
                 continue
             after = list(heights)
@@ -36,7 +36,7 @@ def policy(g, pair, order):
         return result if min(heights) < h else all_lines
 
     def safe(a, b):
-        heights = tuple(sum(bool((a | b) & g.cell(x, y)) for y in range(h)) for x in range(4))
+        heights = tuple(sum(bool((a | b) & g.cell(x, y)) for y in range(h)) for x in range(g.w))
         danger = vulnerable(heights)
         for i, (dx, dy, x, y, m) in enumerate(g.lines):
             if not (danger >> i & 1) or m & b:
@@ -53,7 +53,7 @@ def policy(g, pair, order):
                 continue
             return False
         return True
-    return safe
+    return vulnerable if danger_only else safe
 
 
 def selected(g):

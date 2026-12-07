@@ -77,6 +77,10 @@ class Position {
     // On a nonterminal board with an even number of holes, bound the score by
     // reserving the upper cells of top-aligned pairs for the replying player.
     int upper_bound_from_pairs() const noexcept;
+#ifdef C4_LOCAL_REPLY
+    bool local_reply_nonloss() const noexcept;
+    static size_t init_local_reply() noexcept;
+#endif
 #ifdef C4_FOUR_REPLY
     // Nonterminal four-column board: can the fixed responder policy exclude a mover win?
     bool four_reply_nonloss() const noexcept;

@@ -1,5 +1,7 @@
 # Four columns: certify a reply, not a transposition
 
+Follow-up: [projecting the reply policy onto four-column windows of wider boards](../wide/README.md).
+
 **Result.** On four columns the responder can rule out a win from the empty
 board at every height `H >= 4`. At **odd** heights `H >= 5` there is also a
 first-player nonloss certificate, after either inequivalent opening. Thus the

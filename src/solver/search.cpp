@@ -395,6 +395,19 @@ int Search::static_search(Node &node, int alpha, int beta, bool &is_static) noex
         return 0;
     }
 #endif
+#ifdef C4_LOCAL_REPLY
+    if (alpha >= 0) {
+        bool cut = node.pos.local_reply_nonloss();
+#ifdef C4_REPLY_COUNTS
+        extern bool record_local_reply(const Position &, bool);
+        cut = record_local_reply(node.pos, cut);
+#endif
+        if (cut) {
+            is_static = true;
+            return 0;
+        }
+    }
+#endif
     // If we do not have a forced move then this position cannot be statically evaluated.
     // Do a table lookup to see if we can tighten search bounds.
     if (node.pos.num_moves() < ENHANCED_TABLE_CUTOFF_PLIES) {
