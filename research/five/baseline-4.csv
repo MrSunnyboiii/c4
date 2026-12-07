@@ -1,0 +1,7 @@
+height,history,budget_s,status,child_to_move,nodes,solve_ns,process_s
+4,-,30,finished,0,3525,3789300,0.012
+4,0,30,finished,1,5983,3810657,0.01
+4,1,30,finished,0,4224,3525721,0.012
+4,2,30,finished,0,3258,4706867,0.011
+4,3,30,finished,0,3981,6307289,0.011
+4,4,30,finished,1,7857,4910110,0.013

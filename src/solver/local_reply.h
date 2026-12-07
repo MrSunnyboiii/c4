@@ -5,17 +5,24 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
+#include <type_traits>
 
 // See research/wide/README.md. Internal to position.cpp; entries contain
 // possible line endpoints in window coordinates, not scores or TT keys.
 namespace local_reply {
 constexpr int W = BOARD_WIDTH, H = BOARD_HEIGHT, R = H + 1, M = W - 4;
-static_assert(W >= 4 && W <= 7 && H >= 4 && H <= 5);
+static_assert((W >= 4 && W <= 7 && H >= 4 && H <= 5) || (W == 5 && H >= 6 && H <= 8));
 constexpr int special = (W - 2) / 2;
 constexpr int steps[] = {1, R, R*R, R*R*R, R*R*R*R};
 constexpr int states = steps[4] * (M*H + 1);
 constexpr int shifts[] = {1, R, R-1, R+1};
-using Row = std::array<uint32_t, 4>;
+// Four columns in window coordinates, with a header gap after each.
+constexpr int last_endpoint = 3*R + H-1;
+using Mask = std::conditional_t<(last_endpoint < 32), uint32_t, uint64_t>;
+static_assert(last_endpoint < std::numeric_limits<Mask>::digits);
+static_assert(2*(R+1) < std::numeric_limits<Mask>::digits);  // largest blocked-mask shift
+using Row = std::array<Mask, 4>;
 
 struct Table {
     std::array<std::array<Row, states>, W-3> windows{};
@@ -34,7 +41,7 @@ private:
         }
         auto &rows = windows[start];
         if (total <= 1) {
-            rows[i].fill(UINT32_MAX);
+            rows[i].fill(std::numeric_limits<Mask>::max());
             return;
         }
         // Digit 4 pools every column outside this window. A reply in that
@@ -47,9 +54,9 @@ private:
             for (int z = std::max(1, low); z <= high; ++z) {
                 auto reply = [&](int b) {
                     const auto &child = rows[i - steps[a] - steps[b]];
-                    uint32_t bit = b == 4 ? 0 : 1u << (b*R + H-holes[b] + (a == b));
+                    Mask bit = b == 4 ? 0 : Mask{1} << (b*R + H-holes[b] + (a == b));
                     for (int d = 0; d < 4; ++d) {
-                        uint32_t blocked = bit | (bit << shifts[d]);
+                        Mask blocked = bit | (bit << shifts[d]);
                         rows[i][d] |= child[d] & ~(blocked | (blocked << (2*shifts[d])));
                     }
                 };

@@ -1,0 +1,6 @@
+height,budget_s,status,value,nodes,solve_ns,process_s
+9,30,finished,0,38282823,16922810507,16.936
+10,30,timeout,,,,30.033
+11,30,timeout,,,,30.036
+12,30,timeout,,,,30.032
+13,30,timeout,,,,30.04

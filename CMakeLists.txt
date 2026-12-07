@@ -23,7 +23,7 @@ set(NUM_TABLE_ENTRIES "" CACHE STRING "Override NUM_TABLE_ENTRIES in settings.h"
 option(ODD_HEIGHT_PAIRING "Extend the reply-pair upper bound to odd heights" OFF)
 option(CAPPED_PAIRING "Try one threat-capped reply plan on odd hole counts" OFF)
 option(FOUR_REPLY "Try the four-column height-policy nonloss certificate (heights 4-10)" OFF)
-option(LOCAL_REPLY "Experimental four-column-window reply bound (widths 4-7, heights 4-5)" OFF)
+option(LOCAL_REPLY "Experimental reply bound (widths 4-7 at heights 4-5, or width 5 at heights 6-8)" OFF)
 option(PROFILE_PAIRING "Time and count reply-pair evaluations (perturbs timing)" OFF)
 
 # WASM-only options. EXPORT_NAME scopes each build into its own module factory so
@@ -34,8 +34,9 @@ set(WASM_INITIAL_MEMORY "1500053504" CACHE STRING "Initial WASM memory in bytes;
 # Collect the settings.h overrides which were set.
 set(SETTINGS_OVERRIDES "")
 if (LOCAL_REPLY)
-    if (NOT BOARD_WIDTH MATCHES "^[4-7]$" OR NOT BOARD_HEIGHT MATCHES "^[45]$")
-        message(FATAL_ERROR "LOCAL_REPLY requires explicit width 4-7 and height 4-5")
+    if (NOT ((BOARD_WIDTH MATCHES "^[4-7]$" AND BOARD_HEIGHT MATCHES "^[45]$") OR
+             (BOARD_WIDTH STREQUAL "5" AND BOARD_HEIGHT MATCHES "^[6-8]$")))
+        message(FATAL_ERROR "LOCAL_REPLY requires explicit width 4-7 at heights 4-5, or width 5 at heights 6-8")
     endif()
     list(APPEND SETTINGS_OVERRIDES C4_LOCAL_REPLY)
 endif()
