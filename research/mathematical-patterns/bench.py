@@ -13,7 +13,8 @@ SHAPES = "4x8 4x10 5x5 5x6 5x8 6x6 7x5 7x6 8x5 8x6 9x5 5x12".split()
 REPLY = {"4x8", "4x10", "5x5", "7x5"}
 ARMS = {"master": ("master",0), "pair": ("lab",0), "tips": ("lab",1),
         "follow": ("lab",2), "race": ("lab",4), "debt": ("lab",8),
-        "all": ("lab",15), "reply": ("reply",0), "both": ("reply",15)}
+        "all": ("lab",15), "reply": ("reply",0), "both": ("reply",15),
+        "no_follow": ("lab",13)}
 FIELDS = "warm score move nodes ns init_ns rss_kib".split()
 PROFILE = "hits lookups cutoffs branches".split() + [
     f"{rule}_{metric}" for rule in ("tips","follow","race","debt") for metric in ("calls","cuts","ns")]
@@ -65,7 +66,17 @@ def run(shape, arm, s, limit):
     return dict(status="ok", process_s=time.monotonic()-start, passes=passes)
 
 
-def measure(path, shapes):
+def extension_cases(shape):
+    if shape in ("5x8","6x6"):
+        yield "empty", "-", 8
+    else:
+        w,h = map(int,shape.split("x"))
+        g = Game(w,h)
+        yield "fresh", quiet(g,random.Random(31291+w), 11 if w == 7 else 14), 8
+        g.won.cache_clear()
+
+
+def measure(path, shapes, extension=False):
     done, timeout, scores = set(), set(), {}
     def record(r):
         k = (r["shape"], r["history"], r["arm"])
@@ -80,8 +91,11 @@ def measure(path, shapes):
         record(r)
     with path.open("a") as f:
         for shape in shapes:
-            for suite, s, limit in cases(shape):
-                arms = [k for k in ARMS if k not in ("reply","both") or shape in REPLY]
+            for suite, s, limit in (extension_cases if extension else cases)(shape):
+                arms = [k for k in ARMS if k != "no_follow"
+                        and (k not in ("reply","both") or shape in REPLY)]
+                if extension:
+                    arms = ["master","pair","no_follow","all"]
                 for rep in range(4):
                     order = arms[rep:] + arms[:rep]
                     if rep == 3:
@@ -98,7 +112,9 @@ def measure(path, shapes):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--extension",action="store_true")
     parser.add_argument("output", type=Path)
     parser.add_argument("shapes", nargs="*", default=SHAPES)
     args = parser.parse_args()
-    measure(args.output, args.shapes)
+    measure(args.output, ["5x8","6x6","7x6","9x5"] if args.extension else args.shapes,
+            args.extension)

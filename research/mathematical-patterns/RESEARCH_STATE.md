@@ -47,7 +47,12 @@ and independent coordinate replay passed the 4x4,6,8 and 5x6,7 bases.
 Checkpoint 6: `python3 verify.py` replayed all 18 streams in policies.jsonl.
 4x7 K=2 also passes all distinct roots. Theorem G in proofs.md covers
 empty, x and xx on **all** 4xH, H>=4. `python3 verify.py --opening 1000000 3`
-returned 0 and move 3 using H=8. Next: summarize
-timing and report. Keep
+returned 0 and move 3 using H=8. Original and 8s extension runs complete,
+all 37 distinct recommendations verified on fresh master children,
+native 7x6 light suite passed. `python3 report.py > summary.csv` separates
+timing.jsonl and extension.jsonl. BENCHMARKS.md: 4x10 both 442448 nodes /
+111.17 ms vs reply 745965 / 144.24 and master 5190103 / 885.35. Mixed
+held-out times despite 71418 -> 45219 nodes. Next: falsify optimistic
+variants and publish full report. Keep
 single-worker control: inherited plain shared TT writes and cancellation
 flag are not race-free. Do not conflate TT exact scores with optimal moves.
