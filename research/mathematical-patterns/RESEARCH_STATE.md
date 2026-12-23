@@ -25,7 +25,13 @@ validation: dense.csv, all applications on every reachable 4x4, 4x5,
 5x4 and 5x5 board (69763700 on 5x5). Run `build.py dense 5x5` with Python
 then `build/patterns/5x5-dense build/patterns/5x5.records`; completed
 postorder records resume, use fresh paths after rule changes.
-Next: validate integrated scores and best moves including mirrors and
-128-bit suffixes, benchmark interleaved controls and combinations. Keep
+Checkpoint 4: `4c6d6e6` dense checks replayed byte for byte. Integrated lab
+mask 15 matched oracle scores and optimal move membership across all 4x4,
+mirrored 4x5/5x4/5x5 subtrees and sampled suffixes including 5x12 and 6x10.
+See `checks.jsonl` for completed `check.py` slices. In this directory run
+`python3 check.py checks.jsonl` then `python3 bench.py timing.jsonl` after
+compiling required modes with build.py (bench.SHAPES, bench.REPLY).
+Skip any completed rows. Next: timing, cost profiles, falsify D/F shortcuts
+and report. Keep
 single-worker control: inherited plain shared TT writes and cancellation
 flag are not race-free. Do not conflate TT exact scores with optimal moves.
