@@ -69,10 +69,11 @@ def verify(samples, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--input",type=Path,default=HERE)
     parser.add_argument("--verify",type=Path)
     args = parser.parse_args()
     data = [dict(experiment=name, **r) for name in ("timing", "extension")
-            for r in rows(HERE/f"{name}.jsonl")]
+            for r in rows(args.input/f"{name}.jsonl")]
     if args.verify:
         verify(data,args.verify)
     else:

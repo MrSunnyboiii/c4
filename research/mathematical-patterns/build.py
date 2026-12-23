@@ -52,13 +52,17 @@ def source(mode):
     if mode == "dense":
         return '\n'.join(['#include <utility>', header, '#include "position.cpp"',
                           '#include "rules.h"', '#include "dense.cpp"'])
+    probe = '#include "probe.cpp"'
+    if mode == "cancel":
+        probe = insert((HERE.parent / "pairing/probe.cpp").read_text(),
+                       "    Solver solver;", "    patterns::enabled = 15;\n    Solver solver;")
     return '\n'.join(['#include <utility>', header, '#include "position.cpp"',
                       '' if mode == "master" else '#include "rules.h"', table, search,
-                      *(f'#include "{p}"' for p in rest), '#include "probe.cpp"'])
+                      *(f'#include "{p}"' for p in rest), probe])
 
 
 def build(w, h, mode):
-    if mode not in ("master", "lab", "profile", "sanitize", "reply", "dense"):
+    if mode not in ("master", "lab", "profile", "sanitize", "reply", "dense", "cancel"):
         raise ValueError(mode)
     OUT.mkdir(parents=True, exist_ok=True)
     binary = OUT / f"{w}x{h}-{mode}"
