@@ -16,10 +16,16 @@ symbolic minimax agree. 10472 live classes vs 35223 before reduction.
 `mkdir -p build/patterns; python3 research/mathematical-patterns/discover.py build/patterns/discovery.db`
 resumes 4096-state SQLite batches (use a fresh database after logic changes).
 
-In progress after `2f25e68`: `build.py lab 4x4` compiles the research-only
+Checkpoint 3 (`a9e0cf8` implementation, then dense validation):
+`python3 research/mathematical-patterns/build.py lab 4x4` compiles the research-only
 hooks, `probe.cpp` and `rules.h` (mask 1/2/4/8 for C/D/E/F). First smoke
 tests exposed inverted race mask and reversed tip test (COUNTEREXAMPLES).
-Both corrected; rebuild all binaries before use.
-Next: independently validate the corrected D-F and cheap C. Keep
+Both corrected and rebuilt. Proofs D-F in proofs.md. Last successful
+validation: dense.csv, all applications on every reachable 4x4, 4x5,
+5x4 and 5x5 board (69763700 on 5x5). Run `build.py dense 5x5` with Python
+then `build/patterns/5x5-dense build/patterns/5x5.records`; completed
+postorder records resume, use fresh paths after rule changes.
+Next: validate integrated scores and best moves including mirrors and
+128-bit suffixes, benchmark interleaved controls and combinations. Keep
 single-worker control: inherited plain shared TT writes and cancellation
 flag are not race-free. Do not conflate TT exact scores with optimal moves.

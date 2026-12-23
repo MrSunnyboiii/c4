@@ -49,13 +49,16 @@ def source(mode):
     stats->new_interior_node(type);""")
     rest = sorted(p.relative_to(SRC) for p in SRC.rglob("*.cpp")
                   if p.name not in ("position.cpp", "search.cpp", "table.cpp"))
+    if mode == "dense":
+        return '\n'.join(['#include <utility>', header, '#include "position.cpp"',
+                          '#include "rules.h"', '#include "dense.cpp"'])
     return '\n'.join(['#include <utility>', header, '#include "position.cpp"',
                       '' if mode == "master" else '#include "rules.h"', table, search,
                       *(f'#include "{p}"' for p in rest), '#include "probe.cpp"'])
 
 
 def build(w, h, mode):
-    if mode not in ("master", "lab", "profile", "sanitize", "reply"):
+    if mode not in ("master", "lab", "profile", "sanitize", "reply", "dense"):
         raise ValueError(mode)
     OUT.mkdir(parents=True, exist_ok=True)
     binary = OUT / f"{w}x{h}-{mode}"

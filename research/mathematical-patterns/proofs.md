@@ -66,3 +66,73 @@ become losses. Hence `value(i) >= value(j)` including distance. Equality
 is allowed; removing j is not a claim that it is suboptimal. For two
 last-cell columns use the transposition of the two tips. Never remove
 both representatives of a tie.
+
+**Native sufficient condition.** Every live line through j of either color
+must also contain i. If A's bad win uses j, A has also taken i, so after
+transport it still has both. A B win in good cannot use j because A has i.
+Other wins transfer directly (a bad A win using i but not j is also
+preserved: i was taken immediately in good). Apply to surviving legal
+ceiling moves only, after existing tactical tests. Transitivity preserves a
+maximum even if a representative is itself later removed. There is no
+alteration of `get_best_move` or claim to enumerate all ties in search.
+
+## D. Conditional brackets, without a height table
+
+B always follows directly above A if possible; after a ceiling drop choose
+any legal fallback. Suppose A wins first on L. Two consecutive **future**
+vertical cells are impossible, even on the last attack. For a nonvertical L:
+
+* Every initially empty support immediately under a new A member must
+  become B, else B would have replied in L. Already occupied supports
+  retain their real colors. This includes the usual translated shadow.
+* For each possible last new member q, every other new member below
+  ceiling forced a B reply above it before q. If these replies, mandatory
+  supports and old B contain **any** four for each q, A could not win
+  first. Never include the reply to q.
+
+Reject the policy if even one target survives. Otherwise `V <= 0`, for
+arbitrary width, height, parity and legal fallback order. This is one policy
+with necessary conditions on its losing paths, not independently selected
+policies per line. No inference about B winning or about the date.
+
+## E. Cutsets and last-drop exceptions
+
+Use exactly the [top pairs](../pairing/README.md) or [single capped board](../pairing/cap.md).
+Reserve each vertical upper for B, match remaining playable singletons
+disjointly. Let R be those uppers plus old B. In the odd case remove d
+cells strictly above a nonplayable B completion that becomes a reserved
+upper. Play cannot enter that suffix: B wins at the cap if reached.
+Keep the lower mate in the attack set and allow it as the last drop.
+
+Reject if A could align vertically outside R. For a remaining nonvertical
+target L, every R cell **strictly below a new target** must already be B
+on completion by gravity, regardless of the direction of the B line.
+Every new target other than the last with an R square immediately above
+also forced that reply (a playable singleton has no reserved upper directly
+above). Combine these cells with all old B. As in D, require a prior B four
+for **every** candidate last cell. A translated guaranteed line strictly
+below L is a cheap special case, including under old members by gravity.
+The bit subtraction `holes - bottoms_of_touched_columns` forms all strict
+predecessors; nonvertical lines have at most one bit per digit. Thus a
+successful test excludes A winning. It need not exclude a draw.
+
+## F. Simultaneous line debt
+
+When E succeeds, consider all fours within R. If none exist return zero.
+Otherwise B must win by exhaustion of the active pairs at latest. Just
+before the last A,B round every such four still lacks at least one
+initially empty member. A disjoint packing of their **missing sets**
+therefore needs at least k different still-unopened pairs, where k is
+the packing size. Shared old stones are free. Greedy packing is enough;
+counting overlapping obligations separately would not be sound. The final
+round consumes one pair, leaving at least `2(k-1)+d` holes, where d is
+zero or the excluded suffix length. Hence `V <= -(k + floor(d/2))`.
+
+On uncapped boards, if every missing member of one promised line is at
+least r pairs deep counting from the top, one unfilled member demands
+at least r unopened pairs in its column. Take the **max**, not the sum,
+of this and the packing bound. This is an upper bound, not exact. The lab
+uses D and E only for nonnegative alpha, F only for negative alpha,
+returning a proof only when it fails low, after forced propagation. Existing
+null-window negation, TT entry types, stop propagation and move checks stay
+in place. No proofs or partial results are separately cached.

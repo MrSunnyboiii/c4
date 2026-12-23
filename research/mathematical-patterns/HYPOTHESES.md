@@ -16,10 +16,15 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   differ in one goal only. Two opposite implication tests preserve value,
   not uniqueness. Quadratic in family size per bijection. Test a cheap
   sufficient condition before recursion. See COUNTEREXAMPLES for minima.
-* D **untested**. Conditional brackets: in follow-up play each future attacker stone
+* D **proved, measured**. Conditional brackets: in follow-up play each future attacker stone
   promises a lower support and, unless last or at ceiling, an upper reply.
-  Can these force unrelated earlier defender fours even at odd hole counts?
-* E **untested**. Cutset races: a guaranteed responder line need only have its *missing*
-  cells forced below the attack, not match direction or column window.
-* F **untested**. Several promised responder lines impose simultaneous tail debts. Can
-  we strengthen the deadline by charging independent unfilled columns?
+  These can force earlier defender fours even at odd hole counts. Testing
+  all last cells avoids charging a late reply. No height table, any width.
+* E **proved, measured**. Cutset races: a guaranteed responder line need only
+  have its missing cells forced below the attack or by earlier replies,
+  not match direction or column window. A single surviving attack defeats
+  the proof. Like D, linear in segments with at most four last-cell tests.
+* F **proved, measured**. Several promised lines impose simultaneous tail
+  debts. Pack disjoint missing sets, not necessarily disjoint columns.
+  Linear greedy scan; overlap can make it weak, especially on wide boards.
+  D-F have no known counterexample under the stated hypotheses (dense.csv).
