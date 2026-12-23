@@ -5,3 +5,7 @@
   distance with a fixed number of holes left. Use B's interval instead.
 * Exact permutation search compresses a DAG but pays for renaming at every
   edge. Use for discovery or small components, not a digest in the native TT.
+* D-F implementation smoke test: empty 4x4 returned -2 instead of 0.
+  The first implementation complemented the unmatched-endpoint mask, so
+  tested precisely the wrong races. Fixed the polarity before evaluation.
+  Empty boards are mandatory regression cases, not just timed fixtures.

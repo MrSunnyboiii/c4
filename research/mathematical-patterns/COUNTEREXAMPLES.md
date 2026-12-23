@@ -15,3 +15,7 @@ fixtures in `discovery.json:shortest`; move values from independent minimax.
 The opposite endpoint is also real: `01112223` and `0111132222`, same
 active game, k=2 vs 0, both -1. Adding two idle cells can delay defeat by
 two plies. A simulation that *always* spends both immediately is unsound.
+
+Cheap C implementation pitfall: in `00011331` column 0 draws but column 2
+scores -1. Testing B's lines through **i**, not the leftover **j** in good,
+removed the only drawing move. Both color tests must inspect j without i.
