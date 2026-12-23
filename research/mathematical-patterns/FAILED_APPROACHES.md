@@ -14,3 +14,8 @@
   certifies both. Increasing the base to 4x8 K=3 closed the even ladder.
   5x7 and 5x9 empty tests both decline. Do not repeat unchanged: the latter
   already cost 25,040,898 memo entries. See lift.csv for all tested cases.
+* Charging the reply to the last drop or treating overlapping guaranteed
+  lines as independent is unsound. See COUNTEREXAMPLES and shortcuts.json.
+* Timing: the four-rule combination did not beat pairing across the 24
+  held-out roots. Dropping D helped relative to all on the fresh 9x5 case,
+  not enough to beat pairing. Do not promote a default from one empty board.
