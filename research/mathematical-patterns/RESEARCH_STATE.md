@@ -5,11 +5,14 @@ branch `research/mathematical-patterns`. Objective: prove and measure novel
 exact reductions, especially continuation equivalence; full mission and
 restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 
-Checkpoint 0: discovery in progress. Fresh project, no previous handoff.
-Confirmed master, fetched history and inventoried 11 PRs and 5 other remote
-branches. No experiments, proofs, failures, conjectures, fixtures, benchmark
-results or implementation yet. No solver changes. Last check: clean baseline,
-remote SHA matches. Build and correctness validation pending.
+Checkpoint 1: audit and pre-change profile complete, discovery in progress.
+Original plan committed in `793f12c`. Read DISCOVERIES (prior art),
+HYPOTHESES (A-F), BENCHMARKS (command and raw baseline), FAILED_APPROACHES
+and COUNTEREXAMPLES before continuing. No new proof validated or counterexample
+found yet. No changes to solver. Last validation: unmodified 4x8 probe
+returned 0 cold/warm and verified move 1, 308231 cold negamax calls.
 
-Next: inspect `src/solver`, `tst`, CMake, existing `research/` and experiment
-branches per NEXT_STEPS. Verify score and node conventions before coding.
+Next: reuse `research/pairing/oracle.py:Game` for full 4x4 falsification;
+build the column quotient and new reply certificates independently. Keep
+single-worker control: inherited plain shared TT writes and cancellation
+flag are not race-free. Do not conflate TT exact scores with optimal moves.
