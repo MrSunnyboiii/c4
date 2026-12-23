@@ -41,3 +41,22 @@ and zugzwang compatibility. Odd threats can change control. Rather than
 assume arbitrary local rules compose, test whole policies and conditional
 ownership. Claims of novelty here concern this repository, not priority
 over the literature.
+
+## First cycle: a smaller exact game
+
+[Raw counts and witnesses](discovery.json). All 161,029 reachable 4x4 boards
+including 26,740 terminals. On the 134,289 live boards, full hole families
+under reflection yield 35,223 classes, absorption 31,378, then permutation
+and the neutral bank 10,472. Checked all 304,574 legal move values after
+transport, including 51,891 boards with tied optima. Among ordered pairs
+of ceiling moves 86,634 pass both implications; 23,302 are strictly better.
+These counts include immediate tactics, not available search savings.
+
+An exact symbolic solver on the quotient needs no board after encoding.
+Starting empty, 10,642 memo misses (including terminal codes, not directly
+comparable to live classes; passes can retain nonminimal orientation).
+The unpruned oracle has 161,029 distinct boards, but native alpha-beta
+already skips most. Python permutation enumeration is not a proposed hot path.
+In 41,644 different-bank comparisons against the first same-parity class
+representative, 31,410 scores stayed equal. WDL never changed. This led to
+the sharp interval proof, not a statistical pruning assumption.

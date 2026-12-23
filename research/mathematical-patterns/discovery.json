@@ -1,0 +1,46 @@
+{
+  "counts": {
+    "states": 134289,
+    "edges": 304574,
+    "pooled": 7866,
+    "tied": 51891,
+    "dominant": 86634,
+    "strict": 23302,
+    "terminal": 26740,
+    "parity_comparisons": 41644,
+    "unchanged_score": 31410
+  },
+  "classes": {
+    "full": 35223,
+    "absorbed": 31378,
+    "pooled": 10472
+  },
+  "parity_classes": 10330,
+  "shortest": {
+    "attack_only": [
+      "001101",
+      1,
+      0,
+      -2,
+      0
+    ],
+    "defence_only": [
+      "010101",
+      1,
+      0,
+      0,
+      5
+    ],
+    "bank_parity": [
+      "00121212",
+      "0000121212",
+      4,
+      3
+    ]
+  },
+  "dag": {
+    "root": 0,
+    "cold_states": 10642,
+    "ns": 662365135
+  }
+}
