@@ -28,3 +28,9 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   debts. Pack disjoint missing sets, not necessarily disjoint columns.
   Linear greedy scan; overlap can make it weak, especially on wide boards.
   D-F have no known counterexample under the stated hypotheses (dense.csv).
+* G **extension proved; finite search in progress**. Above a fixed band,
+  paired attacks are invisible except when a column reaches ceiling.
+  Replace fixed-priority policies by a colored AND/OR game with free
+  replies below the band. Memo size can grow exponentially with width/K.
+  A low attack near the ceiling could break lifting: require four rows
+  of separation and never rely on a virtual top win.

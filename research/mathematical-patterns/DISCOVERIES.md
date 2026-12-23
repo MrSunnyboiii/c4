@@ -60,3 +60,10 @@ already skips most. Python permutation enumeration is not a proposed hot path.
 In 41,644 different-bank comparisons against the first same-parity class
 representative, 31,410 scores stayed equal. WDL never changed. This led to
 the sharp interval proof, not a statistical pruning assumption.
+
+## Dynamic high-band policy
+
+Both distinct four-column openings passed the K=3 height-8 AND/OR test in
+`lift.cpp` (lift.csv). Thus [G](proofs.md) supplies the missing lower bound
+for even heights >= 8. The K=1 failures reflect the policy restriction,
+not lost games. Verify the witnesses independently before deployment.

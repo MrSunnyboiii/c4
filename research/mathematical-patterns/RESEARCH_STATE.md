@@ -31,7 +31,15 @@ mirrored 4x5/5x4/5x5 subtrees and sampled suffixes including 5x12 and 6x10.
 See `checks.jsonl` for completed `check.py` slices. In this directory run
 `python3 check.py checks.jsonl` then `python3 bench.py timing.jsonl` after
 compiling required modes with build.py (bench.SHAPES, bench.REPLY).
-Skip any completed rows. Next: timing, cost profiles, falsify D/F shortcuts
-and report. Keep
+Skip any completed rows. Checkpoint 5 (`f267051`): timing journal being
+filled. First empty 4x10: master 5190103, pair 2955653, all 1266598,
+with FOUR_REPLY and all 442448. Use all repetitions before timing claims.
+Cycle G breakthrough: both 4x8 openings 0,1 pass the K=3 AND/OR restriction
+(37548/68587 states), hence a first-player nonloss strategy for all even
+heights >=8 by proofs.md. H=6 K=1 fails, H=10 K=5 passes as a cross-check.
+See lift.csv. Generate with `g++ -std=c++20 -O3 -DBOARD_WIDTH=4 -DBOARD_HEIGHT=8 lift.cpp -o /tmp/lift` (use a private build path instead on shared machines)
+and run with prefix `0` and `1`. Matrix complete (822 records, 49 timeout).
+Next: independently verify finite policies, check small exceptions and
+five-column extension, summarize timing and report. Keep
 single-worker control: inherited plain shared TT writes and cancellation
 flag are not race-free. Do not conflate TT exact scores with optimal moves.

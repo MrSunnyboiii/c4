@@ -136,3 +136,38 @@ uses D and E only for nonnegative alpha, F only for negative alpha,
 returning a proof only when it fails low, after forced propagation. Existing
 null-window negation, TT entry types, stop propagation and move checks stay
 in place. No proofs or partial results are separately cached.
+
+## G. Pumping the ceiling of a dynamic policy
+
+Use zero-based rows. Set `H=K+5`. Start with all stones below K. On a
+finite board of height H ignore wins through row H-1 by either color.
+Seek a nonloss policy for B. Against A at row `K..H-2` B **must** play
+immediately above, except to win immediately on a counted line. At all
+other attacks B is free. The policy may depend on the whole colored
+position and attack. `lift.cpp` is the AND over attacks of OR over those
+legal replies, checking the A win first. Its memo key consists of the
+height headers plus all A bits below them; B occupies the complement
+below the headers. Only A-to-move states are queried.
+
+**Extension lemma.** Success suffices for nonloss at H and at height
+`H+2d` for any d >= 0. In fact the even increments may differ by column.
+In actual play any A line reaching row H-1 or above has minimum row
+at least K+1. A vertical would require consecutive new A drops. For a
+nonvertical, each supporting square is in the mandatory follow region.
+If A owned such a support B would already have answered on the target
+or won. Thus all four supports belong to B, giving an earlier B four.
+
+Simulate the short board exactly below its last row. When a column has
+one virtual cell left, it has an **odd** positive number left in reality.
+If A enters it with at least three left, answer above and change no
+virtual state. At one left, pass the real top attack to the virtual policy.
+If B enters the virtual last cell voluntarily, play in that real column;
+an **even** number remain above it. In virtually full columns answer every
+real A move above, in pairs. In particular a compulsory reply to row H-2
+is at the correct real height. Thus every reported top attack really is
+at ceiling, all skips are legal pairs, and a counted B win transfers.
+If virtual play fills the board, only high cells remain. Even if B is
+to move, follow whenever possible and otherwise play anywhere legal.
+The support argument still excludes an A win. At a low A win no virtual
+skip can have changed that low region. This proves a one-sided bound,
+not preservation of exact distances or validity of arbitrary height lifts.
