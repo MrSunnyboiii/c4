@@ -37,9 +37,17 @@ with FOUR_REPLY and all 442448. Use all repetitions before timing claims.
 Cycle G breakthrough: both 4x8 openings 0,1 pass the K=3 AND/OR restriction
 (37548/68587 states), hence a first-player nonloss strategy for all even
 heights >=8 by proofs.md. H=6 K=1 fails, H=10 K=5 passes as a cross-check.
-See lift.csv. Generate with `g++ -std=c++20 -O3 -DBOARD_WIDTH=4 -DBOARD_HEIGHT=8 lift.cpp -o /tmp/lift` (use a private build path instead on shared machines)
+See lift.csv. Generate with `g++ -std=c++20 -O3 -DBOARD_WIDTH=4 -DBOARD_HEIGHT=8 lift.cpp -o ../../build/patterns/lift4x8`
 and run with prefix `0` and `1`. Matrix complete (822 records, 49 timeout).
-Next: independently verify finite policies, check small exceptions and
-five-column extension, summarize timing and report. Keep
+4x4/6 native openings all draw. 5x7 K=2 prefixes 0 and 1 pass, supplying
+first-player nonloss for odd heights >=7; empty test fails, so no draw
+claim yet. 5x6 and 5x8 empty pass, all openings fail this test.
+5x9 empty also declines after 25040898 states (not a loss). Witness extraction
+and independent coordinate replay passed the 4x4,6,8 and 5x6,7 bases.
+Checkpoint 6: `python3 verify.py` replayed all 18 streams in policies.jsonl.
+4x7 K=2 also passes all distinct roots. Theorem G in proofs.md covers
+empty, x and xx on **all** 4xH, H>=4. `python3 verify.py --opening 1000000 3`
+returned 0 and move 3 using H=8. Next: summarize
+timing and report. Keep
 single-worker control: inherited plain shared TT writes and cancellation
 flag are not race-free. Do not conflate TT exact scores with optimal moves.

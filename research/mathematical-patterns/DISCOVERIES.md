@@ -66,4 +66,7 @@ the sharp interval proof, not a statistical pruning assumption.
 Both distinct four-column openings passed the K=3 height-8 AND/OR test in
 `lift.cpp` (lift.csv). Thus [G](proofs.md) supplies the missing lower bound
 for even heights >= 8. The K=1 failures reflect the policy restriction,
-not lost games. Verify the witnesses independently before deployment.
+not lost games. Independent coordinate replay also checked the missing
+small and odd bases. All four-column openings draw at every H >= 4,
+including a same-column answer. Four of five openings guarantee nonloss
+on odd-height five-column boards H >= 7. No inference from a run of draws.

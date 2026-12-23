@@ -171,3 +171,36 @@ to move, follow whenever possible and otherwise play anywhere legal.
 The support argument still excludes an A win. At a low A win no virtual
 skip can have changed that low region. This proves a one-sided bound,
 not preservation of exact distances or validity of arbitrary height lifts.
+
+### Consequences of the checked streams
+
+**For every H >= 4, empty 4xH, every one-drop opening x, and every
+two-drop prefix xx are draws.** For H=4,5,6 the streams check the actual
+finite board without restrictions. Use H=7 with K=2 for all larger odd
+heights, H=8 with K=3 for larger even heights including 8. The `empty`
+stream gives the second player nonloss. Its initial response to each x is
+x. The `0` and `1` streams put the *first* player in the role of B after
+opening in the indicated column. Reflect on the base board for `3` and
+`2`. These give first-player nonloss against **every** second move. Both
+strategies are available at xx, and the corresponding nonloss bounds also
+meet at x and at the root. By G even the four column ceilings can be
+extended independently from the 7 or 8 base by even amounts; reflect the
+base policy before extending, not the unequal final heights.
+
+**On 5xH at odd H >= 7, opening 0, 1, 3 or 4 guarantees first-player
+nonloss.** Apply the 5x7 `0` or `1` strategy or its reflection. This gives
+no upper bound, and does not settle the center opening. The 5x6 empty
+stream proves the other direction on even heights >=6, not the same game.
+
+`certificates/*.txt` contains one digit per B response in depth-first
+order. `verify.py` reconstructs the strategy from scratch, trying legal A
+columns in ascending order, stopping before any reply on a full board.
+Consume one digit per attack with room to respond. Require legal B and a
+same-column reply in the forced band unless B wins below the virtual top.
+Recurse until a counted win or exhaustion, expanding each exact colored
+A-turn position once (reuse its policy on subsequent visits). Check every
+A win including the top and reject surplus or missing choices. No native
+hash, pruning, or generator search outcomes are trusted. See
+[policy sizes and root replies](policies.jsonl). An empty prefix denotes
+the empty board, not a pass. `lift.csv` separately counts synthesis states
+including failed alternatives; a zero there is not a proof of a game loss.

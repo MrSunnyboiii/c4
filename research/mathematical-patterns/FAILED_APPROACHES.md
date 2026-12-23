@@ -9,3 +9,8 @@
   The first implementation complemented the unmatched-endpoint mask, so
   tested precisely the wrong races. Fixed the polarity before evaluation.
   Empty boards are mandatory regression cases, not just timed fixtures.
+* A fixed forced band chosen too low can fail even on a draw. The 4x6
+  K=1 test declines both distinct openings; unrestricted finite play
+  certifies both. Increasing the base to 4x8 K=3 closed the even ladder.
+  5x7 and 5x9 empty tests both decline. Do not repeat unchanged: the latter
+  already cost 25,040,898 memo entries. See lift.csv for all tested cases.
