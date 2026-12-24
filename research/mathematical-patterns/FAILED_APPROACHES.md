@@ -19,3 +19,6 @@
 * Timing: the four-rule combination did not beat pairing across the 24
   held-out roots. Dropping D helped relative to all on the fresh 9x5 case,
   not enough to beat pairing. Do not promote a default from one empty board.
+* H's crossing guard alone cannot certify the empty 5x7 upper or the
+  5x6 center/edge lower bound. See [frontier.md](frontier.md); the
+  failed search does not imply an actual winning attack.

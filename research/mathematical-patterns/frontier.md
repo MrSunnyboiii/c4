@@ -23,5 +23,9 @@ adds the last low member, **before** any B reply. On the latter move
 the high cells may already be A. Test B low wins before handing back the
 turn. This is an overapproximation of attacks, not extra defender choices.
 
-Status: proposed; no new outcomes yet. Start with the 5x7 empty upper
-bound. A negative result concerns only this abstraction.
+**Negative**: [first trials](frontier.csv) (GCC 13.3 `-O3 -Wall -Wextra
+-std=c++20 -DFRONTIER -DBOARD_WIDTH=5 -DBOARD_HEIGHT=7 lift.cpp`, pass
+`-`; repeat with H=6 and histories `2`, `0`). The 5x7 empty upper test
+declined after 13,443,823 states. Both 5x6 opening lower tests declined.
+This concerns only the abstraction. The test assumes every higher
+support is B without asking how its column got there.

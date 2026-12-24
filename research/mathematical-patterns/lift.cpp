@@ -10,7 +10,9 @@
 
 namespace {
 constexpr int W = BOARD_WIDTH, H = BOARD_HEIGHT;
-#ifdef FINITE_ONLY
+#ifdef FRONTIER
+constexpr int K = H-2, counted = H-1;
+#elif defined(FINITE_ONLY)
 constexpr int K = H, counted = H;
 #else
 constexpr int K = H-5, counted = H-1;
@@ -21,6 +23,10 @@ std::array<std::vector<Bits>, W*H> lines;
 std::unordered_map<Bits, bool> memo;
 std::unordered_set<Bits> emitted;
 constexpr Bits bit(int x, int y) { return Bits{1} << (x*(H+1)+y); }
+
+#ifdef FRONTIER
+#include "frontier.h"
+#endif
 
 bool wins(Bits p, int x, int y) {
     // A cannot win through the top; do not rely on a virtual top win by B either.
@@ -36,11 +42,18 @@ bool safe(Bits a, Bits b, std::array<int,W> &h, std::ostream *out = nullptr) {
     if (out) {
         if (!emitted.insert(key).second) return true;
     } else if (auto it = memo.find(key); it != memo.end()) return it->second;
+#ifdef FRONTIER
+    if (danger(a,b,at_turn)) return memo[key] = false;
+#endif
     for (int x = 0; x < W; ++x) {
         if (h[x] == H) continue;
         int y = h[x]++;
         Bits attack = a | bit(x,y);
-        if (wins(attack,x,y)) {
+        if (wins(attack,x,y)
+#ifdef FRONTIER
+            || danger(attack,b,on_drop[x*H+y])
+#endif
+        ) {
             --h[x];
             return memo[key] = false;
         }
@@ -69,6 +82,9 @@ bool safe(Bits a, Bits b, std::array<int,W> &h, std::ostream *out = nullptr) {
 
 int main(int argc, char **argv) {
     if (argc != 2 && argc != 3) throw std::invalid_argument("history or -, optional output file");
+#ifdef FRONTIER
+    init_frontier();
+#endif
     for (int x=0; x<W; ++x) for (int y=0; y<counted; ++y) {
         for (auto [dx,dy] : {std::pair{0,1}, {1,0}, {1,1}, {1,-1}}) {
             if (x+3*dx >= W || y+3*dy < 0 || y+3*dy >= counted) continue;
