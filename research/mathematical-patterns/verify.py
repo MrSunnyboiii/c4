@@ -12,9 +12,9 @@ TASKS = [(4,4,True,"-01"), (4,5,True,"-01"), (4,6,True,"-01"),
          (5,6,False,"-"), (5,7,False,"01")]
 
 
-def verify(w, h, finite, prefix, policy):
+def verify(w, h, finite, prefix, policy, *, frontier=None):
     game = Game(w,h)
-    floor = h if finite else h-5
+    floor = h if finite else h-2 if frontier else h-5
     low = (1 << ((h if finite else h-1)*w))-1
     choices = iter(policy)
     seen = set()
@@ -26,11 +26,15 @@ def verify(w, h, finite, prefix, policy):
         if (a,b) in seen:
             return
         seen.add((a,b))
+        if frontier:
+            frontier(a,b,0)
         for x,q in game.moves(a|b):
             attack = a|q
             # Check even top A wins literally. A virtual B win at the
             # ceiling is deliberately not a reason to stop verification.
             assert not game.won(attack), (a,b,x)
+            if frontier:
+                frontier(attack,b,q)
             if (attack|b) == game.full:
                 continue
             y = (q.bit_length()-1)//w

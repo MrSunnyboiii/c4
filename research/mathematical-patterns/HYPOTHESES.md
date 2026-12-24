@@ -37,6 +37,7 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
 * **Open**: empty 5xH always draws. K=2 and 4 do not supply the odd
   upper bound, nor does K=3 give an even lower bound. A failed synthesis
   result only excludes that restricted response class.
-* H **measured, insufficient**. G forces three rows of replies solely because of
+* H **proved, measured**. G forces three rows of replies solely because of
   crossing diagonals. Keep the last low row forced and test the actual
-  crossing obligations at their activation instead. See [frontier](frontier.md).
+  crossing obligations at their activation instead. Sufficient for the
+  missing center lower bound but not the empty upper. See [frontier](frontier.md).

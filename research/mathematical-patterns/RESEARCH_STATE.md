@@ -11,7 +11,10 @@ restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 The original branch and baseline above refer to series 1. Replayed
 verify.py, report.py and falsify.py against the published artifacts; all
 match. No need to repeat the restricted 5x7/9 failures. H declined 5x7
-empty and 5x6 center/edge (frontier.csv). Next: use the parity pattern
+empty and 5x6 center/edge (frontier.csv). H synthesis passed 5x5 after
+0,1 and 5x7 after 2. `python3 frontier.py` independently verified all
+1,013,464 replies. Thus the center too guarantees first-player nonloss
+for all odd heights >=7. Next: use the parity pattern
 of ceiling consumption to exclude spurious high attacks before trying 5x8.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

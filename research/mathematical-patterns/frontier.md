@@ -29,3 +29,36 @@ turn. This is an overapproximation of attacks, not extra defender choices.
 declined after 13,443,823 states. Both 5x6 opening lower tests declined.
 This concerns only the abstraction. The test assumes every higher
 support is B without asking how its column got there.
+
+**Positive**: 5x7 after `2` passes. Thus on every odd height >=7 **every
+opening guarantees first-player nonloss**, including the previously missing
+center. H also proves nonloss after `0`, `1` (or their mirrors) at all odd
+heights >=5, even with independent even extensions of each column.
+The 5x5 center test declines. Neither direction of extrapolation from a
+failed test is valid. [Independent counts](frontier/policies.jsonl).
+
+**Proof details.** The low board and virtual-token simulation have exactly
+the correspondence of G. When A takes T-1 and B answers in the token,
+the real answer is at T (no earlier high cell in this column). Any A
+stone at T or higher has a B support, since an attack at its support
+would have been followed or lost immediately. This deals with verticals
+and wholly high fours. A crossing diagonal has one element at T and
+highest row at most T+2. Suppose A completes it first. If the completing
+move was low, test that actual A drop. If high, test the preceding
+virtual A-turn state: any skipped high pairs left its low colors unchanged.
+If play has outlasted the virtual board, all low cells had already been
+fixed at the last turn with a token left (a last virtual drop must be a
+token). If B consumes that last token instead, the resulting full A-turn
+state is also tested unless B won low. Thus in each case the guard has
+all low targets A, the high columns filled through T-1, and B below
+the T member. All the hypothesized supports had to be B **before**
+completion. A low B win was checked already, so a surviving policy
+requires a B four using these supports, a contradiction. No fictitious
+high B win is used to end play. T >=4 ensures even the lowest diagonal
+member is on the board.
+
+`frontier.py` replays only the chosen replies in ascending attack DFS,
+using the original coordinate reader and a board two rows taller to
+enumerate crossing diagonals. It checks the entire implied B board for
+a win, separately from C++'s precomputed blocker masks. For the native
+generator append the output path after the history to export a witness.
