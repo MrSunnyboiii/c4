@@ -14,8 +14,9 @@ match. No need to repeat the restricted 5x7/9 failures. H declined 5x7
 empty and 5x6 center/edge (frontier.csv). H synthesis passed 5x5 after
 0,1 and 5x7 after 2. `python3 frontier.py` independently verified all
 1,013,464 replies. Thus the center too guarantees first-player nonloss
-for all odd heights >=7. Next: use the parity pattern
-of ceiling consumption to exclude spurious high attacks before trying 5x8.
+for all odd heights >=7. I (frontier/rays.cpp) declined 5x7 empty after
+119182271 visits and 5x6 center/edge. Next: test the optimistic relaxation
+that removes every high goal on both sides; no proof from that test.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

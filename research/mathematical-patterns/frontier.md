@@ -62,3 +62,23 @@ using the original coordinate reader and a board two rows taller to
 enumerate crossing diagonals. It checks the entire implied B board for
 a win, separately from C++'s precomputed blocker masks. For the native
 generator append the output path after the history to export a witness.
+
+## I. Parity rays (negative synthesis experiment)
+
+Allow B to break follow even after A at T-1. If B immediately answers
+at T, mark that column pinned. Until the final virtual turn, an actual
+high column consists of some invisible AB pairs, optionally B taking
+the odd token, then AB pairs. Thus a high A at odd offset from T needs
+a B token, and pinned columns cannot have A at even offsets. After
+virtual exhaustion extra moves can change phase a second time, so retain
+only the pinned T itself and the need for a B token at odd offsets.
+Guard vertical triples reaching T, horizontals at T, and diagonals even
+with **lowest** cell at T; unlike H there can be an A support at T-1.
+
+`frontier/rays.cpp` uses a bounded exact-key cache (including pinned mask);
+visits count misses including replacements, not unique boards. Compile
+`g++ -O3 -std=c++20 -DBOARD_HEIGHT=7 frontier/rays.cpp -o ../../build/frontier/i7`,
+pass the history in [rays.csv](frontier/rays.csv). No new successful roots;
+do not use this exploratory model as a bound. Simple direct replacement
+causes major re-expansion on 5x7. Investigate what would happen even
+without high attacking goals before scaling the colored game.

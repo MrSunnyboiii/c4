@@ -41,3 +41,6 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   crossing diagonals. Keep the last low row forced and test the actual
   crossing obligations at their activation instead. Sufficient for the
   missing center lower bound but not the empty upper. See [frontier](frontier.md).
+* I **measured, negative**. A single choice of B token changes the
+  parity of subsequent high A cells. Guard only attacks consistent with
+  this necessary condition, allowing free low replies. Still insufficient.
