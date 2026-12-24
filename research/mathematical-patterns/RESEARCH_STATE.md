@@ -5,7 +5,14 @@ branch `research/mathematical-patterns`. Objective: prove and measure novel
 exact reductions, especially continuation equivalence; full mission and
 restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 
-**Current phase: first research series complete.** Research drivers only;
+**Current phase: series 2, five-column frontier synthesis.** Branch
+`research/ceiling-frontiers` from merged master
+`422ffbe1d3ebf265b78344b63891d0e6a985f63f` (same tree as `4cec329`).
+The original branch and baseline above refer to series 1. Replayed
+verify.py, report.py and falsify.py against the published artifacts; all
+match. No need to repeat the restricted 5x7/9 failures. Next: implement
+H in lift.cpp as an isolated variant, try 5x7 empty and 5x8 center/edge.
+Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.
 Use [reproduction.md](reproduction.md) for full commands, flags and
