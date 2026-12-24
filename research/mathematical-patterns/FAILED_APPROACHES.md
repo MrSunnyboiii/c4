@@ -1,0 +1,21 @@
+# Failed approaches
+
+* One-sided implication ignores the other color. Keep both (C).
+* Treating neutral parity as an exact score confuses a fixed winning
+  distance with a fixed number of holes left. Use B's interval instead.
+* Exact permutation search compresses a DAG but pays for renaming at every
+  edge. Use for discovery or small components, not a digest in the native TT.
+* D-F implementation smoke test: empty 4x4 returned -2 instead of 0.
+  The first implementation complemented the unmatched-endpoint mask, so
+  tested precisely the wrong races. Fixed the polarity before evaluation.
+  Empty boards are mandatory regression cases, not just timed fixtures.
+* A fixed forced band chosen too low can fail even on a draw. The 4x6
+  K=1 test declines both distinct openings; unrestricted finite play
+  certifies both. Increasing the base to 4x8 K=3 closed the even ladder.
+  5x7 and 5x9 empty tests both decline. Do not repeat unchanged: the latter
+  already cost 25,040,898 memo entries. See lift.csv for all tested cases.
+* Charging the reply to the last drop or treating overlapping guaranteed
+  lines as independent is unsound. See COUNTEREXAMPLES and shortcuts.json.
+* Timing: the four-rule combination did not beat pairing across the 24
+  held-out roots. Dropping D helped relative to all on the fresh 9x5 case,
+  not enough to beat pairing. Do not promote a default from one empty board.

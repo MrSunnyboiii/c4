@@ -1,0 +1,18 @@
+{"w": 4, "h": 4, "finite": true, "prefix": "-", "positions": 600, "replies": 1135, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 4, "finite": true, "prefix": "0", "positions": 495, "replies": 947, "root_replies": {"0": 0, "1": 2, "2": 2, "3": 3}}
+{"w": 4, "h": 4, "finite": true, "prefix": "1", "positions": 385, "replies": 722, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 5, "finite": true, "prefix": "-", "positions": 4578, "replies": 8747, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 5, "finite": true, "prefix": "0", "positions": 342, "replies": 752, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 5, "finite": true, "prefix": "1", "positions": 393, "replies": 830, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 6, "finite": true, "prefix": "-", "positions": 5875, "replies": 12079, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 6, "finite": true, "prefix": "0", "positions": 5078, "replies": 10775, "root_replies": {"0": 0, "1": 2, "2": 2, "3": 3}}
+{"w": 4, "h": 6, "finite": true, "prefix": "1", "positions": 4787, "replies": 10310, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 7, "finite": false, "prefix": "-", "positions": 8608, "replies": 19879, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 7, "finite": false, "prefix": "0", "positions": 1196, "replies": 2844, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 7, "finite": false, "prefix": "1", "positions": 1249, "replies": 2960, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 8, "finite": false, "prefix": "-", "positions": 19978, "replies": 47616, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3}}
+{"w": 4, "h": 8, "finite": false, "prefix": "0", "positions": 6878, "replies": 17306, "root_replies": {"0": 0, "1": 2, "2": 2, "3": 3}}
+{"w": 4, "h": 8, "finite": false, "prefix": "1", "positions": 13071, "replies": 32435, "root_replies": {"0": 0, "1": 3, "2": 2, "3": 3}}
+{"w": 5, "h": 6, "finite": false, "prefix": "-", "positions": 6755, "replies": 19331, "root_replies": {"0": 0, "1": 1, "2": 3, "3": 3, "4": 4}}
+{"w": 5, "h": 7, "finite": false, "prefix": "0", "positions": 116997, "replies": 331084, "root_replies": {"0": 1, "1": 1, "2": 2, "3": 3, "4": 4}}
+{"w": 5, "h": 7, "finite": false, "prefix": "1", "positions": 11023, "replies": 30461, "root_replies": {"0": 0, "1": 1, "2": 2, "3": 3, "4": 4}}
