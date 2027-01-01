@@ -70,3 +70,11 @@ not lost games. Independent coordinate replay also checked the missing
 small and odd bases. All four-column openings draw at every H >= 4,
 including a same-column answer. Four of five openings guarantee nonloss
 on odd-height five-column boards H >= 7. No inference from a run of draws.
+
+## Five-column continuation
+
+[H](frontier.md) adds the missing center at every odd height >= 7,
+and covers noncentral openings already at odd heights >= 5. A separate
+finite 5x7 strategy handles all A lines without relying on any B win
+through the top. Its same-column opening replies establish draws at
+empty, x and xx when combined with H. The uniform odd upper remains open.

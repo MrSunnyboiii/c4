@@ -19,3 +19,14 @@
 * Timing: the four-rule combination did not beat pairing across the 24
   held-out roots. Dropping D helped relative to all on the fresh 9x5 case,
   not enough to beat pairing. Do not promote a default from one empty board.
+* H's crossing guard alone cannot certify the empty 5x7 upper or the
+  5x6 center/edge lower bound. See [frontier.md](frontier.md); the
+  failed search does not imply an actual winning attack.
+* I's parity rays decline 5x7 even after repairing the early vertical
+  test. Neither the low-only game nor the finite game with all A attacks
+  but no B top wins explains this failure: both controls pass. See
+  [frontier.md](frontier.md) before designing another lifting guard.
+* K's exact physical minimax at the last virtual turn does not cure
+  uncertainty about the earlier history on 5x9. The version omitting
+  above-ceiling checks altogether at that turn passes but is unsound
+  as a certificate. Do not mistake either result for a solved root.

@@ -5,22 +5,84 @@ branch `research/mathematical-patterns`. Objective: prove and measure novel
 exact reductions, especially continuation equivalence; full mission and
 restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 
-**Current phase: first research series complete.** Research drivers only;
+**Current phase: series 2, five-column frontier synthesis.** Branch
+`research/ceiling-frontiers` from merged master
+`422ffbe1d3ebf265b78344b63891d0e6a985f63f` (same tree as `4cec329`).
+The original branch and baseline above refer to series 1. Replayed
+verify.py, report.py and falsify.py against the published artifacts; all
+match. No need to repeat the restricted 5x7/9 failures. H declined 5x7
+empty and 5x6 center/edge (frontier.csv). H synthesis passed 5x5 after
+0,1 and 5x7 after 2. `python3 frontier.py` independently verified all
+1,013,464 replies. Thus the center too guarantees first-player nonloss
+for all odd heights >=7. I (frontier/rays.cpp) declined 5x7 empty after
+119182271 visits and 5x6 center/edge.
+
+**5x7 checkpoint, resumed from `c9b275c`**: the free-last-low-row
+parity-aware run was already complete and pushed, not interrupted.
+Do not repeat it. The next untested control `I-low` passed the empty
+root after 304929091 visits / 793868504 probes. With virtual tokens still
+playable, low lines alone do not refute B; high guards are essential to
+the rejection. This is **not** an upper bound for Connect Four.
+
+**Parity retry after `01df642`**: `I-causal` restores all high goals
+but allows B to pin a newly supported vertical before treating it as
+a loss. The empty 5x7 still declined (185814104 visits / 389891829
+probes). No proof of loss, or second-player nonloss from I-causal.
+
+**Finite control after `e972a5a`**: I-finite-attack passed (312271193
+visits / 767030558 probes). A wins anywhere on the real 5x7, B only
+below row 6. `python3 frontier.py --finite-attack` independently replayed
+2935127 replies at 1113449 A-turn positions (frontier/finite.jsonl).
+Root replies are all same-column. With G/H this proves **finite 5x7
+draws at empty, every x and every xx**. This certificate alone does not
+prove a bound for H >= 9. Preserve the witness; no need to repeat synthesis.
+
+**Isolation after `34b70ef`**: the I-saturate diagnostic passes (411686317
+visits / 897591643 probes). Even charging A all unpinned ready row-6
+cells together is insufficient for rejection. `I-rise1` adds just the
+four diagonals topping out at row 7 and **declines** (227953542 visits /
+481979666 probes). J-024 (extension only of 0,2,4; two surviving row-7
+diagonals) declined in 84118406 visits. **J-race-024 and J-race-13 pass**
+after crediting the conditional earlier B win on the endpoint support.
+**J proved**: independently replayed 5290133 replies at 1962974
+augmented states with 10562 conditional race checks (spaced.jsonl).
+Starting at 5x7, independently add any even numbers of cells to columns
+0,2,4 OR to 1,3, leaving the opposite parity short. Empty and every x
+draw; for 024 the verified second moves in opening order are 0,2,2,2,4;
+for 13 they are 0,1,2,3,4. Cannot superpose the policies.
+**K-rise1 passes**: including pins among certain B stones repairs the
+four-diagonal obstruction even with all columns extensible (298990949
+visits / 560029846 probes). The full `K-rise3` declines (92127223 visits /
+169500989 probes). `K-rise2` also declines (92489707 visits / 170325638
+probes); K-rise1 is only a diagnostic. Even the 5x9-only ceiling test
+K-two-extra declines (93407357 visits / 172242671 probes). **K-no-tail
+passes** (159686848 visits / 299392149 probes): do not use as proof!
+`K-exact-tail` (`dc6c74f`) instead requires nonloss on every compatible
+physical suffix on a last-turn guard rejection, but still declines
+(91838077 visits / 168982652 probes). The literal `defend` subroutine
+matched coordinate minimax in both roles on 202 sampled 5x9 positions
+with up to 11 holes (UBSan). **Next**: track the first hidden AB pair
+per column before a B token. Split the first high attack into a visible
+pair transition and a ceiling attack only when legal. B moving at T
+without that prior pair owns T even if the token was not an immediate
+pin. Include that history in memo and witness keys. Do not redo any of
+the 21 rows in frontier/rays.csv. [Proofs and controls](frontier.md).
+
+Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.
 Use [reproduction.md](reproduction.md) for full commands, flags and
-checkpoint formats. From this directory verify published artifacts first:
+checkpoint formats. To check the new proofs without resynthesis:
 
 ```sh
-python3 verify.py | diff -u policies.jsonl -
-python3 report.py | diff -u summary.csv -
-python3 falsify.py | diff -u shortcuts.json -
+python3 frontier.py | diff -u frontier/policies.jsonl -
+python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
+for s in 024 13; do python3 frontier.py --spaced "$s"; done | diff -u frontier/spaced.jsonl -
 ```
 
 **Resume at [NEXT_STEPS](NEXT_STEPS.md) item 1.** The main open question
-is whether the new five-column odd lower bound meets an upper bound.
-The 5x7 and 5x9 failures are restricted policy failures. First formalize
-when an exception to high follow can be made safely. Do not spend time
+is whether the five-column odd lower bound meets a uniform upper bound.
+The G/H/I failures are restricted policy failures. Do not spend time
 regenerating earlier exhaustive games unless replicating or changing rules.
 Use fresh scratch paths and keep the published data.
 

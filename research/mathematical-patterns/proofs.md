@@ -204,3 +204,11 @@ hash, pruning, or generator search outcomes are trusted. See
 [policy sizes and root replies](policies.jsonl). An empty prefix denotes
 the empty board, not a pass. `lift.csv` separately counts synthesis states
 including failed alternatives; a zero there is not a proof of a game loss.
+
+## Five-column continuation
+
+[Series 2](frontier.md) settles the center nonloss left open by G,
+proves finite 5x7 draws (empty, x and xx), and proves draws from
+empty and x when either parity of columns is independently extended
+by even amounts. The two sets of extensions cannot be inferred to
+compose. See [reproduction](reproduction.md#five-column-frontier-certificates).

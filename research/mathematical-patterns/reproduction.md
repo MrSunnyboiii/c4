@@ -32,6 +32,28 @@ Each prefix is an independent synthesis unit. The large 5x9 negative
 trial used a 55 s timeout and 2,200,000 KiB virtual-memory ceiling.
 No need to repeat it to check any positive result.
 
+## Five-column frontier certificates
+
+Series 2 starts at `422ffbe` (merged master). From
+`research/mathematical-patterns`, use Python with assertions enabled:
+
+```sh
+set -eo pipefail
+python3 frontier.py | diff -u frontier/policies.jsonl -
+python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
+for s in 024 13; do python3 frontier.py --spaced "$s"; done | diff -u frontier/spaced.jsonl -
+```
+
+These independently read H's three openings, the finite empty 5x7
+defense, and J's two sets of extensions. No native binary needed. In
+`frontier/5x7-024.txt` and `5x7-13.txt` the digits name **columns that
+may grow**, not opening histories. The proof, synthesis flags and
+diagnostics are in [frontier.md](frontier.md). Resume at the first
+missing experiment, not the first row in `frontier/rays.csv`. Use
+separate scratch output paths: the generator writes a reply stream
+only on success; the CSV success bit, not file existence, reports the
+run's outcome. Never promote a partial or unverified stream.
+
 `discover.py` calls `../pairing/oracle.py` for coordinates and unpruned
 scores. SQLite `batches` holds 4,096-row JSON batches ordered by history
 length, then digits. A terminal row is history and score; a live row is

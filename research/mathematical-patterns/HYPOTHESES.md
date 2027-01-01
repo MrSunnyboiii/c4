@@ -37,3 +37,22 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
 * **Open**: empty 5xH always draws. K=2 and 4 do not supply the odd
   upper bound, nor does K=3 give an even lower bound. A failed synthesis
   result only excludes that restricted response class.
+* H **proved, measured**. G forces three rows of replies solely because of
+  crossing diagonals. Keep the last low row forced and test the actual
+  crossing obligations at their activation instead. Sufficient for the
+  missing center lower bound but not the empty upper. See [frontier](frontier.md).
+* I **measured, negative**. A single choice of B token changes the
+  parity of subsequent high A cells. Guard only attacks consistent with
+  this necessary condition, allowing free low replies. Still insufficient.
+  Even the causal retry declines. **Proved separately**: on the finite
+  5x7, B can defend without ever needing a top-row win. The difference
+  between actual and virtual token ownership matters; see [frontier](frontier.md).
+* J **proved and replayed**. Nonadjacent tall columns leave only isolated
+  diagonal endpoints above the short ceiling. A high attack makes its
+  B support certain even when an unconditional B claim would be unsafe.
+  Both column parity classes separately admit draws from 5x7; combining
+  them introduces new diagonals. See [theorem J](frontier.md).
+* K **blocked**. With all columns extensible, pins repair the row-7
+  obligations but not row 8. Omitting the final high attacks on actual
+  5x9 passes; literal minimax over all compatible last-turn suffixes
+  does not. Keep more information *before* the final virtual turn.
