@@ -52,8 +52,9 @@ draw; for 024 the verified second moves in opening order are 0,2,2,2,4;
 for 13 they are 0,1,2,3,4. Cannot superpose the policies.
 **K-rise1 passes**: including pins among certain B stones repairs the
 four-diagonal obstruction even with all columns extensible (298990949
-visits / 560029846 probes). Next: run K with MAX_RISE=3 and export a
-stream if successful. Rise 1 is only a diagnostic. See
+visits / 560029846 probes). The full `K-rise3` declines (92127223 visits /
+169500989 probes). Next: bisect with `K-rise2`; K-rise1 is only a
+diagnostic. See
 frontier.md for proof, limitations and commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

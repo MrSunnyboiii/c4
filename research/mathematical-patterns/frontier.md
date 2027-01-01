@@ -274,3 +274,4 @@ a prior B four conditional on a high attack. `-DPIN_RACE -DMAX_RISE=1`
 passes on 5x7 empty in 51.42 s. Unlike the failed `I-rise1`, this
 credits B's guaranteed row-6 wins. Still a diagnostic: eight diagonal
 obligations remain unchecked.
+Restoring all eight (`-DPIN_RACE -DMAX_RISE=3`) declines in 17.06 s.
