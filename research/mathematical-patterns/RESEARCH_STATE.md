@@ -35,9 +35,13 @@ below row 6. `python3 frontier.py --finite-attack` independently replayed
 2935127 replies at 1113449 A-turn positions (frontier/finite.jsonl).
 Root replies are all same-column. With G/H this proves **finite 5x7
 draws at empty, every x and every xx**. The upper bound does **not**
-lift to H >= 9. Next: isolate how lifting fails when an A at row 6
-can be hidden by a skipped pair. Preserve the finite witness; no need
-to repeat synthesis. See frontier.md for commands.
+lift to H >= 9. Preserve the finite witness; no need to repeat synthesis.
+
+**Isolation after `34b70ef`**: the I-saturate diagnostic passes (411686317
+visits / 897591643 probes). Even charging A all unpinned ready row-6
+cells together is insufficient for rejection. The 12 diagonals going
+above row 6 must matter. Next: add the four reaching row 7 first.
+No certified taller-board defense yet. See frontier.md for commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

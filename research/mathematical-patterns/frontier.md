@@ -161,3 +161,18 @@ any x. The matching bounds give strong score zero, not a claim about
 uniqueness. This closes the finite case, **not** the odd-height family:
 in taller play an invisible AB pair can put A at row 6 even if the
 virtual policy later assigns the token to B.
+
+### Hidden frontier stones alone do not explain the decline
+
+`-DSATURATE` instead of `-DFINITE_ATTACK` (pass `-`, no output file)
+credits A with **all** row-6 cells above filled low columns not pinned by
+an immediate B reply. Include these at the start of the A turn and keep
+the same set while checking the drop: a new support cannot create a
+prior stone. This is precisely the causal subset of I for the five
+verticals, two horizontals and four diagonals with highest row 6. A
+four is monotone in A's assigned cells; no joint realizability assumption
+is needed. B still gets only low wins. The diagnostic passed (62.85 s,
+see `I-saturate` in rays.csv). Compared with `I-causal` this leaves
+**twelve** additional diagonal guards (four each topping out at 7, 8
+and 9). At least one matters to rejection. This is a synthesis result
+for a subset of obligations, not evidence of safety above that subset.

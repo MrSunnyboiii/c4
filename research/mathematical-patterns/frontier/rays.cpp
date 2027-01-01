@@ -84,6 +84,11 @@ void initialize() {
 
 bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     if constexpr (!rays) return false;
+#ifdef SATURATE
+    // Before A's drop, every unpinned open frontier may hide an AB pair.
+    Bits ready = ((a|b) & ~drop) << 1;
+    return won((a & low) | (ready & tokens & ~pinned), board);
+#endif
     bool last = std::popcount(board & ~(a|b)) <= 1;
     for (const auto &q : targets) {
         if ((drop && !(q.need & drop)) || (q.need & ~a) || (q.ready & ~(a|b))) continue;
