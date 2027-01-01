@@ -124,3 +124,40 @@ timeout 150 ../../build/frontier/causal7 -
 389,891,829 probes, 35.90 s observed). No strategy to verify. The
 premature test is not the only obstruction. The historical default
 remains available to reproduce I.
+
+### Finite 5x7 is different: an independently certified upper bound
+
+Allow A **all** actual 5x7 lines, including wins on the very last move,
+but let B stop play only on a four wholly within rows 0 through 5.
+No skipped pairs, no high obligations above row 6, no compulsory replies.
+This is stronger than ordinary finite nonloss: ignoring a real B win
+can only require extra replies. A policy for this harder game restricts
+to real play by stopping at the first B win. It also answers whether
+the blanket refusal to count B's top wins alone makes defense impossible:
+**no**. Nothing here identifies a real top stone with a virtual token.
+
+```sh
+python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
+# Optional synthesis from scratch, not needed for proof checking:
+g++ -O3 -Wall -Wextra -Werror -std=c++20 -DFINITE_ATTACK -DBOARD_HEIGHT=7 frontier/rays.cpp -o ../../build/frontier/fa7
+timeout 150 ../../build/frontier/fa7 - ../../build/frontier/fa7.txt
+cmp ../../build/frontier/fa7.txt frontier/5x7-empty.txt
+```
+
+`I-finite-attack` passed: 312,271,193 cache misses / 767,030,558 probes
+before extraction (87.97 s **including** extraction, 256 MiB memo like
+the two preceding trials). Independent coordinate replay of the [reply
+stream](frontier/5x7-empty.txt) expands 1,113,449 exact A-turn boards and
+checks 2,935,127 replies. It tries every legal A move, rejects A wins
+before testing exhaustion and uses the low mask only for B. Missing,
+illegal and surplus digits are rejected. All five first responses are
+in the opening column.
+
+**Corollary: for finite 5x7, empty, each opening x, and each same-column
+answer xx are draws.** The stream supplies second-player nonloss on
+every such prefix. H supplies first-player nonloss after each x, hence
+also after each xx because it covers every second move. At empty, pick
+any x. The matching bounds give strong score zero, not a claim about
+uniqueness. This closes the finite case, **not** the odd-height family:
+in taller play an invisible AB pair can put A at row 6 even if the
+virtual policy later assigns the token to B.

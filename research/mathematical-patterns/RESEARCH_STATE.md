@@ -27,10 +27,17 @@ the rejection. This is **not** an upper bound for Connect Four.
 **Parity retry after `01df642`**: `I-causal` restores all high goals
 but allows B to pin a newly supported vertical before treating it as
 a loss. The empty 5x7 still declined (185814104 visits / 389891829
-probes). No proof of loss, or second-player nonloss. Next: isolate the
-responsible guard families on 5x7, keeping parity and free
-replies. See frontier.md for the exact commands. No change to H's center
-opening guarantee or the original baselines.
+probes). No proof of loss, or second-player nonloss from I-causal.
+
+**Finite control after `e972a5a`**: I-finite-attack passed (312271193
+visits / 767030558 probes). A wins anywhere on the real 5x7, B only
+below row 6. `python3 frontier.py --finite-attack` independently replayed
+2935127 replies at 1113449 A-turn positions (frontier/finite.jsonl).
+Root replies are all same-column. With G/H this proves **finite 5x7
+draws at empty, every x and every xx**. The upper bound does **not**
+lift to H >= 9. Next: isolate how lifting fails when an A at row 6
+can be hidden by a skipped pair. Preserve the finite witness; no need
+to repeat synthesis. See frontier.md for commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.
@@ -44,9 +51,8 @@ python3 falsify.py | diff -u shortcuts.json -
 ```
 
 **Resume at [NEXT_STEPS](NEXT_STEPS.md) item 1.** The main open question
-is whether the new five-column odd lower bound meets an upper bound.
-The 5x7 and 5x9 failures are restricted policy failures. First formalize
-when an exception to high follow can be made safely. Do not spend time
+is whether the five-column odd lower bound meets a uniform upper bound.
+The G/H/I failures are restricted policy failures. Do not spend time
 regenerating earlier exhaustive games unless replicating or changing rules.
 Use fresh scratch paths and keep the published data.
 

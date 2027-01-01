@@ -22,3 +22,7 @@
 * H's crossing guard alone cannot certify the empty 5x7 upper or the
   5x6 center/edge lower bound. See [frontier.md](frontier.md); the
   failed search does not imply an actual winning attack.
+* I's parity rays decline 5x7 even after repairing the early vertical
+  test. Neither the low-only game nor the finite game with all A attacks
+  but no B top wins explains this failure: both controls pass. See
+  [frontier.md](frontier.md) before designing another lifting guard.

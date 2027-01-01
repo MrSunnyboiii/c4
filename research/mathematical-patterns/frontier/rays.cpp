@@ -18,14 +18,19 @@ constexpr Bits bottom = bit(0,0) | bit(1,0) | bit(2,0) | bit(3,0) | bit(4,0);
 constexpr Bits tokens = bottom << T, headers = tokens << 1;
 constexpr Bits low = tokens-bottom, board = headers-bottom;
 constexpr int directions[] = {1,R,R+1,R-1};
-#ifdef LOW_ONLY
-constexpr bool low_only = true;
+#if defined(LOW_ONLY) || defined(FINITE_ATTACK)
+constexpr bool rays = false;
 #else
-constexpr bool low_only = false;
+constexpr bool rays = true;
+#endif
+#ifdef FINITE_ATTACK
+constexpr Bits attack_zone = board;
+#else
+constexpr Bits attack_zone = low;
 #endif
 
-bool won(Bits p) {
-    p &= low;
+bool won(Bits p, Bits zone = low) {
+    p &= zone;
     for (int d : directions) {
         Bits pairs = p & (p >> d);
         if (pairs & (pairs >> (2*d))) return true;
@@ -78,7 +83,7 @@ void initialize() {
 }
 
 bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
-    if constexpr (low_only) return false;
+    if constexpr (!rays) return false;
     bool last = std::popcount(board & ~(a|b)) <= 1;
     for (const auto &q : targets) {
         if ((drop && !(q.need & drop)) || (q.need & ~a) || (q.ready & ~(a|b))) continue;
@@ -125,7 +130,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
     for (Bits m=moves; m; m &= m-1) {
         Bits attack = m & -m;
         Bits next = a | attack;
-        if (won(next) || danger(next,b,pinned,attack)) {
+        if (won(next,attack_zone) || danger(next,b,pinned,attack)) {
             slot = key;
             return false;
         }
@@ -137,7 +142,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
             Bits reply = same ? same : rest & -rest;
             same = 0;
             rest ^= reply;
-            Bits pins = low_only ? 0 : pinned | (reply & tokens & (attack << 1));
+            Bits pins = rays ? pinned | (reply & tokens & (attack << 1)) : 0;
             bool win = won(b|reply);
             if (win || safe(next,b|reply,pins)) {
                 if (emit) {
@@ -160,7 +165,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
 
 int main(int argc, char **argv) {
     if (argc<2 || argc>3) throw std::invalid_argument("history or -, optional output file");
-    if (!low_only) initialize();
+    if (rays) initialize();
     memo.resize(1u << (H<=6 ? 22 : H<=7 ? 25 : 27));
     Bits a=0,b=0;
     std::string s(argv[1]);

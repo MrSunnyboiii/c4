@@ -22,9 +22,13 @@ the size of the required evidence does not grow with H. The same argument
 works with independent even increases of the four column heights from
 the 7 or 8 base.
 
-**Five columns:** at odd H >= 7, the first player can avoid loss by opening
-in any noncentral column. The proofs do **not** establish a draw or rule
-out the center. The even-height second-player nonloss is a separate result.
+**Five columns:** at odd H >= 7, the first player can avoid loss after
+**any** opening, including the center. On **5x7**, empty, each opening
+and each same-column response are draws. [Series 2](frontier.md)
+includes a separately checkable finite defense (`python3 frontier.py
+--finite-attack`) that does not rely on top-row defender wins. Its
+upper bound does **not** extend automatically to taller odd boards.
+The even-height second-player nonloss is a separate result.
 This research makes no claim of priority outside this repository.
 
 ## Other results

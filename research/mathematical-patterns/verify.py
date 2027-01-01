@@ -12,10 +12,10 @@ TASKS = [(4,4,True,"-01"), (4,5,True,"-01"), (4,6,True,"-01"),
          (5,6,False,"-"), (5,7,False,"01")]
 
 
-def verify(w, h, finite, prefix, policy, *, frontier=None):
+def verify(w, h, finite, prefix, policy, *, frontier=None, low_defense=False):
     game = Game(w,h)
     floor = h if finite else h-2 if frontier else h-5
-    low = (1 << ((h if finite else h-1)*w))-1
+    low = (1 << ((h if finite and not low_defense else h-1)*w))-1
     choices = iter(policy)
     seen = set()
     first = {}

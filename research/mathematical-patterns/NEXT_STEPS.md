@@ -1,11 +1,10 @@
 # Priorities
 
-1. **Five columns, odd upper bound.** Seek a policy allowing a high
-   non-follow only if *every* high target whose supporting four it could
-   break is already blocked. First derive the condition for each affected
-   diagonal and its support. Start with 5x7 empty, store reachable
-   witnesses and extend the independent verifier before claiming success.
-   Do not retry K=2 or 4 unchanged. Even a pass gives an upper bound only.
+1. **Five columns, uniform odd upper bound.** [Finite 5x7](frontier.md)
+   is closed, including x and xx. Isolate the extra obligations that
+   prevent lifting when virtual B tokens can hide earlier A drops. Use
+   the causal vertical check. Do not repeat G, H, I, the low-only
+   control or finite synthesis. Require a coordinate verifier for lifts.
 2. **Other half of the even ladder.** On 5x8 start with center or edge
    (not the known losing inner opening). Determine which forced high
    answers block the lower proof. Use the same independently verified

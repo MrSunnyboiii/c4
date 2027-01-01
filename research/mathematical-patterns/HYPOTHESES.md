@@ -44,3 +44,6 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
 * I **measured, negative**. A single choice of B token changes the
   parity of subsequent high A cells. Guard only attacks consistent with
   this necessary condition, allowing free low replies. Still insufficient.
+  Even the causal retry declines. **Proved separately**: on the finite
+  5x7, B can defend without ever needing a top-row win. The difference
+  between actual and virtual token ownership matters; see [frontier](frontier.md).
