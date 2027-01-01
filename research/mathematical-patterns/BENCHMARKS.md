@@ -110,3 +110,37 @@ tables and TT remain separate. Process high-water RSS medians were
 measure (includes launcher high-water effects). Constructor medians for
 all ranged 3.27-5.87 ms. GCC/Linux only. No Emscripten here and no
 multi-worker timings: known races preclude a controlled parallel claim.
+
+## Series 3: proof-based opening queries
+
+[Raw processes](visible/timing.jsonl) | [Proof and commands](visible.md#constant-size-opening-rule).
+Base `fa1002a`, solver sources identical to series 1. GCC 13.3, one
+native worker, same table, flags, counters and cold/warm protocol as
+above. Three rotated repetitions per arm, stop on timeout. `five` uses
+the **same master binary** with the opt-in history check, not the
+pairing build. No iterative search or policy file load on a hit. Cold
+median `negamax` calls / ms, except shortcut hits shown in ns:
+
+| Position | master | pair | five |
+|---|---:|---:|---:|
+| Empty 5x5 | 137082 / 22.66 | 56862 / 10.39 | 0 / 60 ns |
+| Empty 5x7 | 3605581 / 638.19 | 1310833 / 248.65 | 0 / 50 ns |
+| Empty 5x8 | 6798421 / 1240.41 | 3526892 / 699.96 | 0 / 60 ns |
+| Empty 5x9 | timeout (18 s) | 33419407 / 6265.62 | 0 / 50 ns |
+| Empty 5x10 | timeout (4 s) | timeout (4 s) | 0 / 40 ns |
+| Empty 5x12 (128-bit) | timeout (4 s) | timeout (4 s) | 0 / 50 ns |
+| 5x7 `1` | 1681064 / 298.41 | 597887 / 113.53 | 0 / 70 ns |
+| 5x8 `1` (miss) | 5104486 / 953.57 | 3277457 / 652.21 | 5104486 / 953.71 ms |
+| 5x9 `12` | 31987813 / 5477.00 | 10332708 / 1976.34 | 0 / 150 ns |
+
+71 processes including five timeouts. Completed scores match (zero
+except +2 for the player to move at the 5x8 miss). The miss adds
+0.14 ms in these medians, below a useful timing distinction. Warm hits
+were 20-30 ns median vs 0.11-0.19 ms for completed controls (zero warm
+recursive calls in all arms). Times this small include clock noise:
+the meaningful difference is **elimination of the search**, not a
+nanosecond speedup factor. The timer excludes parsing, constructing
+the solver (3.28-5.62 ms across arm medians), and offline proof work.
+RSS medians were 15404 KiB throughout, including launcher effects;
+the rule adds no heap or TT entries. No general midgame, multi-worker
+or WASM speed claim.
