@@ -137,6 +137,10 @@ bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     if (won((a & low) | (ready & tokens & ~pinned), board)) return true;
 #endif
     bool last = std::popcount(board & ~(a|b)) <= 1;
+#ifdef OMIT_TAIL
+    // Diagnostic only: even the final high attack goes unchecked.
+    if (last) return false;
+#endif
     for (const auto &q : targets) {
         if ((drop && !(q.need & drop)) || (q.need & ~a) || (q.ready & ~(a|b))) continue;
 #ifdef CAUSAL

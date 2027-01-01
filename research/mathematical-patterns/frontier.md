@@ -283,3 +283,6 @@ move. It cannot be hidden, so exclude columns where B took that token
 before the last turn; on a low completing drop require an already
 played A token there. Keep the conservative tail test. Still declines
 in 16.74 s. CSV dimensions refer to the virtual board.
+`-DOMIT_TAIL` added to this special case **passes** (28.99 s). This
+deletes tests strictly above row 6 on the last virtual A turn, including
+possible earlier hidden attacks. It is an optimistic control **only**.
