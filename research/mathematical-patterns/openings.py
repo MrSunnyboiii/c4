@@ -4,6 +4,7 @@ from itertools import product
 import json
 from pathlib import Path
 import subprocess
+import time
 from bench import run
 from build import HERE, OUT
 from journal import rows
@@ -117,11 +118,47 @@ def measure(path):
                     print(json.dumps(r,separators=(",",":")),file=f,flush=True)
 
 
+def ablate(path):
+    """Test the proof search, not dispatch. Use fresh positions one round inside the streams."""
+    done = {(r["prefix"],r["rep"],r["arm"]) for r in rows(path)}
+    flags = {"plain":["-DKEEP_TOKENS","-DNO_SEAL"], "seal":["-DKEEP_TOKENS"],
+             "pool":["-DNO_SEAL"], "both":[]}
+    OUT.mkdir(parents=True,exist_ok=True)
+    with path.open("a") as f:
+        for h,prefixes in [(9,("2200","1200")),(8,("002",))]:
+            built = set()
+            for s in prefixes:
+                for rep in range(3):
+                    names = list(flags)
+                    for arm in names[rep:]+names[:rep]:
+                        if (s,rep,arm) in done:
+                            continue
+                        exe = OUT/f"visible-{h}-{arm}"
+                        if arm not in built:
+                            opts = ["-DBOARD_HEIGHT=8","-DLAST_ONLY"] if h == 8 else []
+                            subprocess.run(["g++","-O3","-Wall","-Wextra","-Werror","-std=c++20",
+                                            *opts,*flags[arm],HERE/"visible.cpp","-o",exe],check=True)
+                            built.add(arm)
+                        start = time.monotonic_ns()
+                        p = subprocess.run([exe,s],check=True,capture_output=True,text=True,timeout=90)
+                        elapsed = time.monotonic_ns()-start
+                        prefix,ok,visits,probes,seals = p.stdout.strip().split(",")
+                        if prefix != s or ok != "1":
+                            raise ValueError(p.stdout)
+                        r = dict(height=h,prefix=s,rep=rep,arm=arm,visits=int(visits),
+                                 probes=int(probes),seals=int(seals),process_ns=elapsed)
+                        print(json.dumps(r,separators=(",",":")),file=f,flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--measure",type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--measure",type=Path)
+    mode.add_argument("--ablate",type=Path)
     args = parser.parse_args()
     if args.measure:
         measure(args.measure)
+    elif args.ablate:
+        ablate(args.ablate)
     else:
         check()

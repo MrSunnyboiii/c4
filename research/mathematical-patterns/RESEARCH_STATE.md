@@ -38,8 +38,11 @@ research probe. `python3 openings.py` checked 2080 dispatch cases and
 50 native positions including children through height eight. Timings
 complete (`visible/timing.jsonl`, 71 processes, 5 timeouts). Empty 5x9
 pair 33419407 nodes / 6265.62 ms to zero calls. 5x8 `1` correctly misses
-and returns +2 via master. Next: measure how much the seal and token
-quotient save during proof synthesis separately from lookup costs.
+and returns +2 via master. The four-way synthesis ablation is complete
+(`visible/ablation.jsonl`, 36 records). Seal plus token-color pooling
+reduced cache misses 23.2% and summed median process time 13.2% on
+three interior proof roots. Next: consolidate reproducibility and
+remaining research questions; do not repeat the completed benchmarks.
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch

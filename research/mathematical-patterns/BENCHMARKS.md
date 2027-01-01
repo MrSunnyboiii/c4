@@ -144,3 +144,26 @@ the solver (3.28-5.62 ms across arm medians), and offline proof work.
 RSS medians were 15404 KiB throughout, including launcher effects;
 the rule adds no heap or TT entries. No general midgame, multi-worker
 or WASM speed claim.
+
+### What shrinks the proof search itself?
+
+[Raw ablation](visible/ablation.jsonl), `python3 openings.py --ablate
+visible/ablation.jsonl`. Fresh **synthesis** roots one round inside
+the policies, not a lookup benchmark or unseen boards. All four
+configurations found a defense. `plain` retains A-token colors in the
+memo key and disables sealed exits, `seal` adds just the early follow
+proof, `pool` drops just the spent token colors, `both` is the witness
+generator. Both switches preserve token availability. Equal 512 MiB
+memo per process. Three interleaved runs, one worker, no witness output.
+Misses including replacements / median process ms including table setup:
+
+| Root | plain | seal | pool | both |
+|---|---:|---:|---:|---:|
+| L `2200` | 1666531 / 536.75 | 1396743 / 480.05 | 1522980 / 518.80 | 1281003 / 468.06 |
+| L `1200` | 4038827 / 959.01 | 3375739 / 839.46 | 3627313 / 895.61 | 3041147 / 797.81 |
+| M8 `002` | 916302 / 394.43 | 822070 / 376.57 | 847142 / 389.77 | 764881 / 375.61 |
+
+Together: 6,621,660 to 5,087,031 misses (23.2% fewer), 11,315,216
+to 8,433,315 probes, 1890.19 to 1641.48 ms summed medians (13.2%
+less). These are effects on this restricted AND/OR synthesis, not a
+license to omit top colors in ordinary Connect Four or a production TT.

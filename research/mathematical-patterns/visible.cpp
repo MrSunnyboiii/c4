@@ -50,6 +50,7 @@ Bits threats(Bits p) {
     return wins & low;
 }
 
+#ifndef NO_SEAL
 // Sufficient for following on every remaining attack, including in the real tail.
 bool sealed(Bits a, Bits b) {
     Bits possible = low & ~b, unsupported = bottom | (a<<1);
@@ -63,6 +64,7 @@ bool sealed(Bits a, Bits b) {
         if (!(q.targets & b) && (q.targets & unsupported)) return false;
     return true;
 }
+#endif
 
 struct Entry { Bits deep{}, recent{}; };
 std::vector<Entry> table;
@@ -72,7 +74,8 @@ uint64_t visits, probes, seals;
 
 bool safe(Bits a, Bits b, Bits used, bool emit = false) {
     Bits tops = used + bottom, moves = tops & board;
-    Bits key = a | tops; // no token colors in either win predicate
+    Bits key = a | tops;
+    a &= low; // token colors never enter either win predicate
     auto &e = table[(key * 0x9e3779b97f4a7c15ULL) >> 39];
     if (emit) {
         if (!emitted.insert(key).second) return true;
@@ -101,16 +104,21 @@ bool safe(Bits a, Bits b, Bits used, bool emit = false) {
     Bits bw = threats(b);
     Bits blocks = moves & bw;
     if (blocks & (blocks-1)) return finish(true);
+#ifndef NO_SEAL
     if (sealed(a,b)) {
         ++seals;
         return finish(true);
     }
+#endif
     for (Bits rest=blocks ? blocks : moves; rest; ) {
         Bits q = emit ? first(rest) : preferred(rest);
         rest ^= q;
         Bits answers = (moves ^ q) | ((q << 1) & board);
         if (!answers || (answers & bw)) continue;
         Bits next = a | (q & low), aw = threats(next);
+#ifdef KEEP_TOKENS
+        next |= (key & used & tokens) | (q & tokens);
+#endif
         Bits forced = answers & aw;
         if (forced & (forced-1)) return finish(false);
         if (forced) answers = forced;
@@ -138,6 +146,9 @@ bool safe(Bits a, Bits b, Bits used, bool emit = false) {
 
 int main(int argc, char **argv) {
     if (argc < 2 || argc > 3) throw std::invalid_argument("prefix, optional stream path");
+#if defined(NO_SEAL) || defined(KEEP_TOKENS)
+    if (argc == 3) throw std::invalid_argument("ablation builds do not emit proof streams");
+#endif
     std::string s = argv[1];
     if ((W*H-s.size())%2 != 1) throw std::invalid_argument("expected odd remaining capacity");
     init_frontier();
