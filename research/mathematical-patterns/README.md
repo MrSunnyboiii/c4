@@ -22,8 +22,11 @@ the size of the required evidence does not grow with H. The same argument
 works with independent even increases of the four column heights from
 the 7 or 8 base.
 
-**Five columns:** at odd H >= 7, the first player can avoid loss after
-**any** opening, including the center. On **5x7**, empty, each opening
+**Five columns:** [every empty 5xH draws for H >= 4](visible.md).
+Open center at height 4, or either edge at any height >= 5. On every
+odd H >= 5 **all** openings draw. At odd H >= 9 answer 0,1,2,3,4 respectively
+with 0,2,2,2,4. These are verified drawing replies, not a claim that
+they are unique. On **5x7**, empty, each opening
 and each same-column response are draws. [Series 2](frontier.md)
 includes a separately checkable finite defense (`python3 frontier.py
 --finite-attack`) that does not rely on top-row defender wins. Its
@@ -31,7 +34,10 @@ upper bound does **not** extend automatically to taller odd boards.
 [Theorem J](frontier.md#theorem-j-extend-either-parity-of-columns) proves
 draws from empty and each opening if any even numbers of cells are
 added independently to columns 0,2,4 **or** 1,3, not both sets at once.
-The even-height second-player nonloss is a separate result.
+At **even heights >= 8**, the new [edge-opening defense](visible.md#even-bases)
+meets the existing second-player upper bound. Thus empty, either edge
+opening and its same-column reply draw. This is not an all-openings
+claim on even boards.
 This research makes no claim of priority outside this repository.
 
 ## Other results
@@ -72,9 +78,15 @@ table. See the [proofs](proofs.md), [prior art and counts](DISCOVERIES.md),
   and endings the combination saved 36.7% of calls over pairing but took
   17.46 vs 17.38 ms. Some roots got worse. No broad speedup follows.
 
-**Keep production unchanged.** The highest-confidence candidate for a
-separate production review is the four-column opening theorem, gated to
-the exact histories proved. For deeper play investigate the ceiling filter
+* [Five-column measurements](BENCHMARKS.md#series-3-proof-based-opening-queries):
+  empty 5x9 falls from 33,419,407 pairing calls to **zero** via the
+  opt-in theorem check. This is an opening result, not a midgame speedup.
+  Separately the two proof-search reductions save 23.2% of memo misses
+  on three measured subtrees. [Replay all bounds](reproduction.md#all-height-five-column-theorem).
+
+**Keep production unchanged.** Review the four- and five-column
+opening theorems separately, gated to the exact histories proved.
+For deeper play investigate the ceiling filter
 and debt bound independently before enabling the general combination.
 No new persistent table, change to cancellation, TT identity or move
 validation is needed for C-F. Measurements are native, one worker only.

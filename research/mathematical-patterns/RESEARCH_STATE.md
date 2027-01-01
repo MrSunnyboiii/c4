@@ -1,11 +1,63 @@
 # Handoff: mathematical patterns
 
-Baseline `8615ccc331929fdfd5af3f50a97daed7df37d87c` (remote master);
-branch `research/mathematical-patterns`. Objective: prove and measure novel
+Series 1 baseline `8615ccc331929fdfd5af3f50a97daed7df37d87c`;
+original branch `research/mathematical-patterns`. Objective: prove and measure novel
 exact reductions, especially continuation equivalence; full mission and
 restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 
-**Current phase: series 2, five-column frontier synthesis.** Branch
+**Current phase: series 3 complete, visible first pairs.** Branch
+`research/visible-frontier` from master
+`fa1002a93e284a734c3cbfe6a0ffa2905eb88c8a` (merged #14, identical
+tree to `843ab82`). The three series-2 replay commands below matched
+the published counts. Do not regenerate any of the 21 ray experiments.
+L replaced the virtual row-6 token by two literal cells plus a row-8
+token. It records the real first pair in the ordinary colored board,
+requires follow at 6,7 except for immediate counted defender wins,
+and uses H's crossing guard at 8. L passed at `22` (16181957 visits).
+`python3 visible.py 22` verified 196953 digits and 384670 attacks.
+Together with H, the center opening and `22` now draw on every odd
+5xH from H=7. `00` independently passed (626301 attacks), `11`
+declined. `12` passed (590134 attacks independently checked) and `10`
+declined. **Odd ladder closed**: empty and every x draw on every odd
+5xH from H=7. Use existing same-column defense for H=7 and L answers
+`02224` for H>=9. All three L witnesses passed on 1601105 attacks;
+commands and proof in visible.md. L8 declined `2` and `0` (536580 and
+6041948 visits). M8 declined `2` but **proved** `0`: replayed 1961305
+attacks and 1068029 replies. G's even upper also matched its recorded
+19331 replies. Thus empty 5xH draws for every H >=7, opening at an
+edge always suffices. Generated finite witnesses for missing 5x4 bounds,
+5x5 upper and center, and 5x6 lower (not new finite scores).
+`python3 visible.py finite` matched 824249 replies. **Theorem:
+empty 5xH draws for every H >=4; every opening draws at every odd
+height >=5; an edge draws for every height >=5.** Use center at 4.
+L10 and M10 declined center `2` in 110748204 and 266791748 visits.
+Do not infer a loss. `five.h` is implemented only for the opt-in native
+research probe. `python3 openings.py` checked 2080 dispatch cases and
+50 native positions including children through height eight. Timings
+complete (`visible/timing.jsonl`, 71 processes, 5 timeouts). Empty 5x9
+pair 33419407 nodes / 6265.62 ms to zero calls. 5x8 `1` correctly misses
+and returns +2 via master. The four-way synthesis ablation is complete
+(`visible/ablation.jsonl`, 36 records). Seal plus token-color pooling
+reduced cache misses 23.2% and summed median process time 13.2% on
+three interior proof roots. Last checks: 3562410 L/M attacks and
+2708264 new explicit replies including small bases; all recorded counts
+match after extracting root replies, dispatch and native children agree,
+both timing journals resume without appending, UBSan smoke on `00220334`.
+See [one proof-check sequence](reproduction.md#all-height-five-column-theorem)
+and [measurements](BENCHMARKS.md#series-3-proof-based-opening-queries).
+No production or normal build changes.
+
+**Resume at [NEXT_STEPS](NEXT_STEPS.md) item 1.** The next mathematical
+question is the even inner opening. Only a strict win certificate
+for the second player could prove that opening loses. No inference
+from the finite +2 and +3 scores, and no strong distance from WDL.
+Do not repeat the completed synthesis rows or timing journals. Before
+resuming check branch, recent log, merge status and upstream master.
+[Series 3 plan and checkpoints](visible.md).
+
+## Historical checkpoints (superseded by series 3 above)
+
+**Series 2, five-column frontier synthesis.** Branch
 `research/ceiling-frontiers` from merged master
 `422ffbe1d3ebf265b78344b63891d0e6a985f63f` (same tree as `4cec329`).
 The original branch and baseline above refer to series 1. Replayed
@@ -61,7 +113,7 @@ passes** (159686848 visits / 299392149 probes): do not use as proof!
 physical suffix on a last-turn guard rejection, but still declines
 (91838077 visits / 168982652 probes). The literal `defend` subroutine
 matched coordinate minimax in both roles on 202 sampled 5x9 positions
-with up to 11 holes (UBSan). **Next**: track the first hidden AB pair
+with up to 11 holes (UBSan). **Then planned**: track the first hidden AB pair
 per column before a B token. Split the first high attack into a visible
 pair transition and a ceiling attack only when legal. B moving at T
 without that prior pair owns T even if the token was not an immediate
@@ -80,8 +132,7 @@ python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
 for s in 024 13; do python3 frontier.py --spaced "$s"; done | diff -u frontier/spaced.jsonl -
 ```
 
-**Resume at [NEXT_STEPS](NEXT_STEPS.md) item 1.** The main open question
-is whether the five-column odd lower bound meets a uniform upper bound.
+The five-column odd lower bound now meets the L upper bound.
 The G/H/I failures are restricted policy failures. Do not spend time
 regenerating earlier exhaustive games unless replicating or changing rules.
 Use fresh scratch paths and keep the published data.

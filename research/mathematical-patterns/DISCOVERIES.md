@@ -77,4 +77,18 @@ on odd-height five-column boards H >= 7. No inference from a run of draws.
 and covers noncentral openings already at odd heights >= 5. A separate
 finite 5x7 strategy handles all A lines without relying on any B win
 through the top. Its same-column opening replies establish draws at
-empty, x and xx when combined with H. The uniform odd upper remains open.
+empty, x and xx when combined with H. J covers extensions within either
+column parity separately. K failed to track which player actually took
+the first cell above the low board.
+
+## Visible first pairs
+
+[L and M](visible.md) make the first high pair literal and discard
+only the colors of later spent tokens. The key strategic change is
+the inner response `12`, not `11`, on odd heights >= 9, and freeing
+row 5 on the height-eight edge defense. A sufficient condition for
+switching permanently to follow eliminates large witness subtrees.
+Both bounds now meet at empty on **every** five-column board from
+height four. Every odd opening draws. The [isolated evaluator](five.h)
+intersects the two strategies to certify particular moves, not just
+scores. See [measured effects](BENCHMARKS.md#series-3-proof-based-opening-queries).

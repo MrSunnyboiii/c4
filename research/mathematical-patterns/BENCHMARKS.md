@@ -110,3 +110,60 @@ tables and TT remain separate. Process high-water RSS medians were
 measure (includes launcher high-water effects). Constructor medians for
 all ranged 3.27-5.87 ms. GCC/Linux only. No Emscripten here and no
 multi-worker timings: known races preclude a controlled parallel claim.
+
+## Series 3: proof-based opening queries
+
+[Raw processes](visible/timing.jsonl) | [Proof and commands](visible.md#constant-size-opening-rule).
+Base `fa1002a`, solver sources identical to series 1. GCC 13.3, one
+native worker, same table, flags, counters and cold/warm protocol as
+above. Three rotated repetitions per arm, stop on timeout. `five` uses
+the **same master binary** with the opt-in history check, not the
+pairing build. No iterative search or policy file load on a hit. Cold
+median `negamax` calls / ms, except shortcut hits shown in ns:
+
+| Position | master | pair | five |
+|---|---:|---:|---:|
+| Empty 5x5 | 137082 / 22.66 | 56862 / 10.39 | 0 / 60 ns |
+| Empty 5x7 | 3605581 / 638.19 | 1310833 / 248.65 | 0 / 50 ns |
+| Empty 5x8 | 6798421 / 1240.41 | 3526892 / 699.96 | 0 / 60 ns |
+| Empty 5x9 | timeout (18 s) | 33419407 / 6265.62 | 0 / 50 ns |
+| Empty 5x10 | timeout (4 s) | timeout (4 s) | 0 / 40 ns |
+| Empty 5x12 (128-bit) | timeout (4 s) | timeout (4 s) | 0 / 50 ns |
+| 5x7 `1` | 1681064 / 298.41 | 597887 / 113.53 | 0 / 70 ns |
+| 5x8 `1` (miss) | 5104486 / 953.57 | 3277457 / 652.21 | 5104486 / 953.71 ms |
+| 5x9 `12` | 31987813 / 5477.00 | 10332708 / 1976.34 | 0 / 150 ns |
+
+71 processes including five timeouts. Completed scores match (zero
+except +2 for the player to move at the 5x8 miss). The miss adds
+about 0.13 ms in these medians, below a useful timing distinction. Warm hits
+were 20-30 ns median vs 0.11-0.19 ms for completed controls (zero warm
+recursive calls in all arms). Times this small include clock noise:
+the meaningful difference is **elimination of the search**, not a
+nanosecond speedup factor. The timer excludes parsing, constructing
+the solver (3.28-5.62 ms across arm medians), and offline proof work.
+RSS medians were 15404 KiB throughout, including launcher effects;
+the rule adds no heap or TT entries. No general midgame, multi-worker
+or WASM speed claim.
+
+### What shrinks the proof search itself?
+
+[Raw ablation](visible/ablation.jsonl), `python3 openings.py --ablate
+visible/ablation.jsonl`. Fresh **synthesis** roots one round inside
+the policies, not a lookup benchmark or unseen boards. All four
+configurations found a defense. `plain` retains A-token colors in the
+memo key and disables sealed exits, `seal` adds just the early follow
+proof, `pool` drops just the spent token colors, `both` is the witness
+generator. Both switches preserve token availability. Equal 512 MiB
+memo per process. Three interleaved runs, one worker, no witness output.
+Misses including replacements / median process ms including table setup:
+
+| Root | plain | seal | pool | both |
+|---|---:|---:|---:|---:|
+| L `2200` | 1666531 / 536.75 | 1396743 / 480.05 | 1522980 / 518.80 | 1281003 / 468.06 |
+| L `1200` | 4038827 / 959.01 | 3375739 / 839.46 | 3627313 / 895.61 | 3041147 / 797.81 |
+| M8 `002` | 916302 / 394.43 | 822070 / 376.57 | 847142 / 389.77 | 764881 / 375.61 |
+
+Together: 6,621,660 to 5,087,031 misses (23.2% fewer), 11,315,216
+to 8,433,315 probes, 1890.18 to 1641.49 ms summed medians (13.2%
+less). These are effects on this restricted AND/OR synthesis, not a
+license to omit top colors in ordinary Connect Four or a production TT.

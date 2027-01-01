@@ -32,6 +32,14 @@ Each prefix is an independent synthesis unit. The large 5x9 negative
 trial used a 55 s timeout and 2,200,000 KiB virtual-memory ceiling.
 No need to repeat it to check any positive result.
 
+`discover.py` calls `../pairing/oracle.py` for coordinates and unpruned
+scores. SQLite `batches` holds 4,096-row JSON batches ordered by history
+length, then digits. A terminal row is history and score; a live row is
+history, reflected full and absorbed keys, pooled key, canonical score
+and all move values, feature counts and failed implications. Compare
+`discovery.json` except for `dag.ns`. The separate DAG solver uses only
+the residual description. Resume by passing the same database.
+
 ## Five-column frontier certificates
 
 Series 2 starts at `422ffbe` (merged master). From
@@ -54,13 +62,29 @@ separate scratch output paths: the generator writes a reply stream
 only on success; the CSV success bit, not file existence, reports the
 run's outcome. Never promote a partial or unverified stream.
 
-`discover.py` calls `../pairing/oracle.py` for coordinates and unpruned
-scores. SQLite `batches` holds 4,096-row JSON batches ordered by history
-length, then digits. A terminal row is history and score; a live row is
-history, reflected full and absorbed keys, pooled key, canonical score
-and all move values, feature counts and failed implications. Compare
-`discovery.json` except for `dag.ns`. The separate DAG solver uses only
-the residual description. Resume by passing the same database.
+## All-height five-column theorem
+
+Series 3 starts at `fa1002a`. From `research/mathematical-patterns`
+these verify every bound in the [case table](visible.md#closing-the-small-bases)
+without native search or regenerated data. The first three commands
+after `set` include older G/H and finite defenses. Use Bash and Python
+with assertions enabled:
+
+```sh
+set -eo pipefail
+python3 verify.py | diff -u policies.jsonl -
+python3 frontier.py | diff -u frontier/policies.jsonl -
+python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
+python3 visible.py finite | diff -u visible/finite.jsonl -
+for p in 00 12 22; do python3 visible.py "$p" | diff -u "visible/$p.json" -; done
+python3 visible.py --height 8 --last-only 0 | diff -u visible/8-0.json -
+```
+
+The last four policies ignore spent token colors in visited keys and
+omit forced exits. `verify.py` alone cannot read them. For optional
+synthesis see [visible.md](visible.md); the separate [native checks
+and interleaved runs](visible.md#constant-size-opening-rule) require
+GCC. The benchmark scripts resume JSONL rows, not individual searches.
 
 ## Complete rule audit
 
