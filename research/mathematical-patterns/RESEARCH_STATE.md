@@ -32,7 +32,7 @@ edge always suffices. Generated finite witnesses for missing 5x4 bounds,
 `python3 visible.py finite` matched 824249 replies. **Theorem:
 empty 5xH draws for every H >=4; every opening draws at every odd
 height >=5; an edge draws for every height >=5.** Use center at 4.
-Next: generalize the even center at H=10; isolate a research-only
+L10 declined center `2` in 110748204 visits. Next: M10 `2`, then a research-only
 constant-size opening evaluator and check move values on the domain.
 [Series 3 plan and checkpoints](visible.md).
 

@@ -138,6 +138,7 @@ against all openings for all even H >= 6; it replies `0` to `0` and
 `4` to `4`. Thus `00` and `44` also draw. Both proofs allow independent
 even extensions from the height-eight base. The M8 failure at `2` is
 **not** evidence that center loses. Not every even opening draws.
+L10 also declined `2` (21.61 s, 110,748,204 cache misses).
 
 ```sh
 python3 visible.py --height 8 --last-only 0 | diff -u visible/8-0.json -
