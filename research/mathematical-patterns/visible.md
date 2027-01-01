@@ -139,6 +139,9 @@ against all openings for all even H >= 6; it replies `0` to `0` and
 even extensions from the height-eight base. The M8 failure at `2` is
 **not** evidence that center loses. Not every even opening draws.
 L10 also declined `2` (21.61 s, 110,748,204 cache misses).
+M10 declined it as well (49.91 s, 266,791,748 misses). A real finite
+center draw at height ten does not supply a lifting strategy. Keep it
+out of the uniform even opening shortcut.
 
 ```sh
 python3 visible.py --height 8 --last-only 0 | diff -u visible/8-0.json -

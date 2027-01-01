@@ -30,3 +30,7 @@
   uncertainty about the earlier history on 5x9. The version omitting
   above-ceiling checks altogether at that turn passes but is unsound
   as a certificate. Do not mistake either result for a solved root.
+* L's `11` does not lift, but `12` succeeds. Even `2` declined in
+  L8, M8, L10 and M10. The relaxed M8 edge strategy proves the root;
+  the even center question is separate. Do not retry those restrictions
+  unchanged. See [visible.csv](visible.csv).
