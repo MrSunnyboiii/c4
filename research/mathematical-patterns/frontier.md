@@ -275,3 +275,5 @@ passes on 5x7 empty in 51.42 s. Unlike the failed `I-rise1`, this
 credits B's guaranteed row-6 wins. Still a diagnostic: eight diagonal
 obligations remain unchecked.
 Restoring all eight (`-DPIN_RACE -DMAX_RISE=3`) declines in 17.06 s.
+Restoring just the four ending on row 8 (`-DMAX_RISE=2` with the same
+pin option) also declines, in 16.66 s. No need for row 9 to break K.
