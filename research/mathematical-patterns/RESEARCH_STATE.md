@@ -42,9 +42,16 @@ visits / 897591643 probes). Even charging A all unpinned ready row-6
 cells together is insufficient for rejection. `I-rise1` adds just the
 four diagonals topping out at row 7 and **declines** (227953542 visits /
 481979666 probes). J-024 (extension only of 0,2,4; two surviving row-7
-diagonals) declined in 84118406 visits. Next: allow the conditional
-earlier B win at each endpoint, then test the center if needed.
-See frontier.md for commands.
+diagonals) declined in 84118406 visits. **J-race-024 and J-race-13 pass**
+after crediting the conditional earlier B win on the endpoint support.
+**J proved**: independently replayed 5290133 replies at 1962974
+augmented states with 10562 conditional race checks (spaced.jsonl).
+Starting at 5x7, independently add any even numbers of cells to columns
+0,2,4 OR to 1,3, leaving the opposite parity short. Empty and every x
+draw; for 024 the verified second moves in opening order are 0,2,2,2,4;
+for 13 they are 0,1,2,3,4. Cannot superpose the policies. Next: test
+conditional races with pinned supports on adjacent extensions. See
+frontier.md for proof, limitations and commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

@@ -1,10 +1,10 @@
 # Priorities
 
 1. **Five columns, uniform odd upper bound.** [Finite 5x7](frontier.md)
-   is closed, including x and xx. Isolate the extra obligations that
-   prevent lifting when virtual B tokens can hide earlier A drops. Use
-   the causal vertical check. Do not repeat G, H, I, the low-only
-   control or finite synthesis. Require a coordinate verifier for lifts.
+   is closed, including x and xx. J lifts either parity separately.
+   Test adjacent extensions with pins and conditional B supports.
+   The four diagonals topping out at row 7 already break I. Do not
+   repeat earlier synthesis. Require a coordinate verifier for lifts.
 2. **Other half of the even ladder.** On 5x8 start with center or edge
    (not the known losing inner opening). Determine which forced high
    answers block the lower proof. Use the same independently verified

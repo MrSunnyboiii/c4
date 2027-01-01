@@ -18,11 +18,16 @@ constexpr Bits bottom = bit(0,0) | bit(1,0) | bit(2,0) | bit(3,0) | bit(4,0);
 constexpr Bits tokens = bottom << T, headers = tokens << 1;
 constexpr Bits low = tokens-bottom, board = headers-bottom;
 constexpr int directions[] = {1,R,R+1,R-1};
-#ifdef SPACED
-// Only columns 0,2,4 can grow. Row T+1 can finish a diagonal at 0 or 4.
+#ifdef EXTEND
+#define SPACED
+static_assert(EXTEND > 0 && EXTEND < (1<<W) && !(EXTEND & (EXTEND<<1)));
+constexpr Bits elastic = [] {
+    Bits m = 0;
+    for (int x=0; x<W; ++x) if (EXTEND & (1<<x)) m |= bit(x,T);
+    return m;
+}();
+#elif defined(SPACED)
 constexpr Bits elastic = bit(0,T) | bit(2,T) | bit(4,T);
-constexpr Bits left = bit(1,T) | bit(2,T-1) | bit(3,T-2);
-constexpr Bits right = bit(3,T) | bit(2,T-1) | bit(1,T-2);
 #else
 constexpr Bits elastic = tokens;
 #endif
@@ -104,9 +109,18 @@ bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     if constexpr (!rays) return false;
 #ifdef SPACED
     Bits hidden = (((a|b) & ~drop) << 1) & elastic & ~pinned;
-    return won(a | hidden, board) ||
-           ((b & bit(0,T)) && (a & left) == left) ||
-           ((b & bit(4,T)) && (a & right) == right);
+    if (won(a | hidden, board)) return true;
+    // A diagonal reaching T+1 requires B at T in its endpoint column.
+    auto endpoint = [&](int x, int dx) {
+        Bits support = bit(x,T);
+        Bits line = bit(x+dx,T) | bit(x+2*dx,T-1) | bit(x+3*dx,T-2);
+        if (!(elastic & b & support) || (a & line) != line) return false;
+#ifdef EXTEND
+        if (won(b, (board & ~elastic) | pinned | support)) return false;
+#endif
+        return true;
+    };
+    return endpoint(0,1) || endpoint(1,1) || endpoint(3,-1) || endpoint(4,-1);
 #endif
 #ifdef MAX_RISE
     // Before A's drop, every unpinned open frontier may hide an AB pair.

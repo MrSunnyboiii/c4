@@ -194,3 +194,74 @@ one edge and needs a real A token at row 6 in the adjacent short column.
 Keep exact top colors in short columns and treat every pinned B token
 as real. `-DSPACED` rejects any such line when its endpoint column has
 a virtual B token; the first `J-024` trial declined in 11.90 s.
+
+Add a conditional race: if A could actually occupy row 7, B at row 6
+in that column was real, so include it when looking for an **earlier**
+B four. Now both masks pass: `-DEXTEND=21` for 0,2,4 and `-DEXTEND=10`
+for 1,3 (79.80 and 33.84 s including extraction; independent processes,
+not a speed comparison). See [rays.csv](frontier/rays.csv).
+
+### Theorem J: extend either parity of columns
+
+Start from five columns of height 7. Choose **one** of `{0,2,4}` and
+`{1,3}`. Increase heights within that set by arbitrary independent
+nonnegative even amounts. Empty and **every** one-stone opening draw.
+The certified replies to openings 0 through 4 are respectively `02224`
+or `01234`; the resulting two-stone positions also draw. The proof does
+not license mixing both sets of extensions.
+
+**Simulation.** A attacks; B responds. Use G's odd-token simulation
+on the selected columns only. Play literally through row 5 and in
+every unselected column. On entry at or above row 6 in a selected
+column, A spends the virtual token only at the actual ceiling; otherwise
+B follows immediately and the pair changes no virtual state. B playing
+a virtual token consumes the next real cell, leaving even height above
+it. After virtual exhaustion B follows whenever possible and otherwise
+plays any legal move. An A stone strictly above row 6 always has a B
+support: if A had played that support, it would not have been at the
+ceiling, so B would have answered above it. This excludes vertical wins
+above 6, including during the tail.
+
+**Information at the frontier.** If B takes a selected token immediately
+after A plays row 5 in that column, B occupies real row 6 (a pin).
+All pins persist. All other selected tokens consumed by B might hide
+earlier A stones, so never credit them unconditionally. Stop the policy
+only for B wins on literal cells or pins. To exclude A wins through row
+6, give A every unpinned selected row-6 cell with all lower cells filled
+before this A turn, even if B has the token. Check before and on the A
+drop. Invisible pairs cannot add a new low support. A fresh low drop
+cannot already have a high stone on it. Thus this checks a superset of
+all real A occupations, including the actual virtual-token drop.
+
+**Conditional win.** No adjacent columns both extend. A nonvertical
+line above row 6 must therefore be a diagonal with just one higher
+cell, its row-7 endpoint. An actual A there implies B at row 6, which
+requires B to have consumed that column's token (an invisible pair starts
+with A, not B). Its three other targets are literal: row 6 in the
+neighboring short column and rows 5 and 4. Whenever they are A and the
+endpoint token is B, require a B four among literal B cells, pins and
+that particular support. All four had to exist **before** completion of
+the A line. This implication does not terminate a branch on a fictitious
+B win. It excludes only that attack. Test on entry and on the drop, so
+it covers both an invisible completion and the last literal target.
+After the last virtual A drop the checked literal cells, pins and token
+owners never change. The same tests cover the remaining high pairs.
+
+**Evidence.** The two streams implement the B half of the proof. The
+independent checker enumerates nonvertical segments on a board one row
+taller, discards cells outside the permitted geometry, and replays every
+legal attack with exact `(A,B,pins)` keys. It verified 2,881,305 and
+2,408,828 replies, including 5,344 and 5,218 conditional race checks
+(occurrences, not distinct boards). [Raw counts](frontier/spaced.jsonl).
+H supplies the opposite bound after each opening, since H already permits
+independent even extensions including zero. Hence the draw statements.
+For example, after `1` with mask 024 the policy chooses `2`; do not
+infer the same-column continuation from a different policy.
+
+```sh
+for s in 024 13; do python3 frontier.py --spaced "$s"; done | diff -u frontier/spaced.jsonl -
+# Optional regeneration, one mask per checkpoint; repeat with 10 and 13.
+g++ -O3 -Wall -Wextra -Werror -std=c++20 -DBOARD_HEIGHT=7 -DEXTEND=21 frontier/rays.cpp -o ../../build/frontier/j21
+timeout 165 ../../build/frontier/j21 - ../../build/frontier/j21.txt
+cmp ../../build/frontier/j21.txt frontier/5x7-024.txt
+```

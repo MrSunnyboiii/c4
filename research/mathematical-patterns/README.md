@@ -28,6 +28,9 @@ and each same-column response are draws. [Series 2](frontier.md)
 includes a separately checkable finite defense (`python3 frontier.py
 --finite-attack`) that does not rely on top-row defender wins. Its
 upper bound does **not** extend automatically to taller odd boards.
+[Theorem J](frontier.md#theorem-j-extend-either-parity-of-columns) proves
+draws from empty and each opening if any even numbers of cells are
+added independently to columns 0,2,4 **or** 1,3, not both sets at once.
 The even-height second-player nonloss is a separate result.
 This research makes no claim of priority outside this repository.
 
