@@ -40,6 +40,9 @@ static_assert(MAX_RISE >= 0 && MAX_RISE <= 3);
 #if defined(PIN_RACE) && !defined(MAX_RISE)
 #error "PIN_RACE requires MAX_RISE"
 #endif
+#ifdef TWO_EXTRA
+static_assert(MAX_RISE == 2);
+#endif
 #if defined(LOW_ONLY) || defined(FINITE_ATTACK)
 constexpr bool rays = false;
 #else
@@ -142,6 +145,12 @@ bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
         if (drop & q.ready) continue;
 #endif
         if ((q.odd & ~b) || (pinned & (last ? q.start : q.even))) continue;
+#ifdef TWO_EXTRA
+        // At actual height H+2, T+2 is the ceiling, never an invisible
+        // A drop. Before the tail it consumes the column's virtual token.
+        Bits ceiling = q.even & ~q.start;
+        if ((!last && (ceiling & b)) || (drop && (ceiling & ~a))) continue;
+#endif
 #ifdef PIN_RACE
         Bits certain = (b & low) | pinned;
 #else

@@ -54,8 +54,9 @@ for 13 they are 0,1,2,3,4. Cannot superpose the policies.
 four-diagonal obstruction even with all columns extensible (298990949
 visits / 560029846 probes). The full `K-rise3` declines (92127223 visits /
 169500989 probes). `K-rise2` also declines (92489707 visits / 170325638
-probes); K-rise1 is only a diagnostic. Next: test exact row-8 ceiling
-ownership for the special 5x9 case. See
+probes); K-rise1 is only a diagnostic. Even the 5x9-only ceiling test
+K-two-extra declines (93407357 visits / 172242671 probes). Next: test
+whether the weak last-turn condition alone explains the failure. See
 frontier.md for proof, limitations and commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

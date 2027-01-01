@@ -277,3 +277,9 @@ obligations remain unchecked.
 Restoring all eight (`-DPIN_RACE -DMAX_RISE=3`) declines in 17.06 s.
 Restoring just the four ending on row 8 (`-DMAX_RISE=2` with the same
 pin option) also declines, in 16.66 s. No need for row 9 to break K.
+With actual height exactly 9 (`-DTWO_EXTRA` added to the rise-2
+experiment), an A at row 8 before virtual exhaustion is a ceiling
+move. It cannot be hidden, so exclude columns where B took that token
+before the last turn; on a low completing drop require an already
+played A token there. Keep the conservative tail test. Still declines
+in 16.74 s. CSV dimensions refer to the virtual board.
