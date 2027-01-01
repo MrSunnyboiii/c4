@@ -5,7 +5,19 @@ branch `research/mathematical-patterns`. Objective: prove and measure novel
 exact reductions, especially continuation equivalence; full mission and
 restart protocol in [RESEARCH_PLAN](RESEARCH_PLAN.md).
 
-**Current phase: series 2, five-column frontier synthesis.** Branch
+**Current phase: series 3, visible first pairs.** Branch
+`research/visible-frontier` from master
+`fa1002a93e284a734c3cbfe6a0ffa2905eb88c8a` (merged #14, identical
+tree to `843ab82`). The three series-2 replay commands below matched
+the published counts. Do not regenerate any of the 21 ray experiments.
+First experiment L: replace the virtual row-6 token by two literal
+cells plus a row-8 token. Record the real first pair in the ordinary
+colored position instead of maintaining a separate history bit. Test
+same-column answers at rows 6,7, except immediate counted defender wins.
+Use H's crossing guard at 8 and check every attack independently before
+claiming any result. [Series 3 plan and checkpoints](visible.md).
+
+**Series 2, five-column frontier synthesis.** Branch
 `research/ceiling-frontiers` from merged master
 `422ffbe1d3ebf265b78344b63891d0e6a985f63f` (same tree as `4cec329`).
 The original branch and baseline above refer to series 1. Replayed
