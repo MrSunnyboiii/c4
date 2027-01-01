@@ -34,8 +34,8 @@ visits / 767030558 probes). A wins anywhere on the real 5x7, B only
 below row 6. `python3 frontier.py --finite-attack` independently replayed
 2935127 replies at 1113449 A-turn positions (frontier/finite.jsonl).
 Root replies are all same-column. With G/H this proves **finite 5x7
-draws at empty, every x and every xx**. The upper bound does **not**
-lift to H >= 9. Preserve the finite witness; no need to repeat synthesis.
+draws at empty, every x and every xx**. This certificate alone does not
+prove a bound for H >= 9. Preserve the witness; no need to repeat synthesis.
 
 **Isolation after `34b70ef`**: the I-saturate diagnostic passes (411686317
 visits / 897591643 probes). Even charging A all unpinned ready row-6
@@ -57,22 +57,27 @@ visits / 560029846 probes). The full `K-rise3` declines (92127223 visits /
 probes); K-rise1 is only a diagnostic. Even the 5x9-only ceiling test
 K-two-extra declines (93407357 visits / 172242671 probes). **K-no-tail
 passes** (159686848 visits / 299392149 probes): do not use as proof!
-`K-exact-tail` instead solves every compatible physical suffix on a
-last-turn guard rejection, but still declines (91838077 visits /
-168982652 probes). Next: track first high pair ownership before the
-last turn; do not repeat any CSV rows. The literal `defend` subroutine
+`K-exact-tail` (`dc6c74f`) instead requires nonloss on every compatible
+physical suffix on a last-turn guard rejection, but still declines
+(91838077 visits / 168982652 probes). The literal `defend` subroutine
 matched coordinate minimax in both roles on 202 sampled 5x9 positions
-with up to 11 holes (UBSan). See frontier.md for proof and commands.
-Notes and new results in [frontier.md](frontier.md). Research drivers only;
+with up to 11 holes (UBSan). **Next**: track the first hidden AB pair
+per column before a B token. Split the first high attack into a visible
+pair transition and a ceiling attack only when legal. B moving at T
+without that prior pair owns T even if the token was not an immediate
+pin. Include that history in memo and witness keys. Do not redo any of
+the 21 rows in frontier/rays.csv. [Proofs and controls](frontier.md).
+
+Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.
 Use [reproduction.md](reproduction.md) for full commands, flags and
-checkpoint formats. From this directory verify published artifacts first:
+checkpoint formats. To check the new proofs without resynthesis:
 
 ```sh
-python3 verify.py | diff -u policies.jsonl -
-python3 report.py | diff -u summary.csv -
-python3 falsify.py | diff -u shortcuts.json -
+python3 frontier.py | diff -u frontier/policies.jsonl -
+python3 frontier.py --finite-attack | diff -u frontier/finite.jsonl -
+for s in 024 13; do python3 frontier.py --spaced "$s"; done | diff -u frontier/spaced.jsonl -
 ```
 
 **Resume at [NEXT_STEPS](NEXT_STEPS.md) item 1.** The main open question
