@@ -25,7 +25,14 @@ checked on 113,221 A-turn positions, including 24,153 sealed states.
 Thus after center opening and same-column answer the second player
 can avoid loss at all odd heights >=9. With H's opposite bound and
 the finite height-7 result this proves draws at `2` and `22` for
-every odd height >=7. No conclusion yet about B against other openings.
+every odd height >=7.
+
+`00` also **passes** (3.26 s including export). Replacing `22` by
+`00` in the commands below independently checks 626,301 attacks and
+314,135 digits. By reflection this settles `0`, `4`, `00`, `44` as
+draws on the same family. `11` **declined** (3.63 s), which says nothing
+about an optimal reply to `1`. All counts are native single-worker
+observations; `00` and `11` ran concurrently in separate processes.
 
 ### Why the compressed witness suffices
 

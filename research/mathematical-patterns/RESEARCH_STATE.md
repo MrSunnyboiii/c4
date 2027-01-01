@@ -18,7 +18,8 @@ Use H's crossing guard at 8 and check every attack independently before
 claiming any result. L passed synthesis at `22` (16181957 visits).
 `python3 visible.py 22` verified 196953 digits and 384670 attacks.
 Together with H, the center opening and `22` now draw on every odd
-5xH from H=7. Next: test `11`, `00` separately.
+5xH from H=7. `00` independently passed (626301 attacks), `11`
+declined. Next: try remaining B answers after `1`, starting with `12`.
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch
