@@ -2,9 +2,11 @@
 
 1. **Five columns, uniform odd upper bound.** [Finite 5x7](frontier.md)
    is closed, including x and xx. J lifts either parity separately.
-   Test adjacent extensions with pins and conditional B supports.
-   The four diagonals topping out at row 7 already break I. Do not
-   repeat earlier synthesis. Require a coordinate verifier for lifts.
+   K handles all columns through row 7 but not row 8; only dropping
+   tail checks passed the 5x9 special case. Expose the first skipped AB
+   pair as a state transition before a later B token. Check whether the
+   apparent tail assignments can actually be reached. Do not repeat
+   earlier synthesis. Require a coordinate verifier for lifts.
 2. **Other half of the even ladder.** On 5x8 start with center or edge
    (not the known losing inner opening). Determine which forced high
    answers block the lower proof. Use the same independently verified

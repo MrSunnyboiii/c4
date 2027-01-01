@@ -286,3 +286,33 @@ in 16.74 s. CSV dimensions refer to the virtual board.
 `-DOMIT_TAIL` added to this special case **passes** (28.99 s). This
 deletes tests strictly above row 6 on the last virtual A turn, including
 possible earlier hidden attacks. It is an optimistic control **only**.
+
+`-DEXACT_TAIL` **instead of** `-DOMIT_TAIL` declines (18.37 s). At
+a rejected last A turn on actual 5x9, all virtual holes but one token
+are gone. Expand each column at rows 6,7,8 as follows, bottom up:
+
+* A token: `ABA` (A can take the token only at ceiling).
+* B token: `B..`, `BAB` or `ABB`; pins exclude `ABB`.
+* Unspent token: `...` or `AB.`.
+
+At most 162 assignments and 11 holes. Require B nonloss in **all**
+assignments, not a single favorable one. Count existing B wins, reject
+an unopposed existing A win, otherwise solve literal play by minimax.
+B can see the physical board, so different continuations are allowed.
+The assignments can overapproximate reachable positions: independent
+column choices forget when pairs could have been inserted. Exact refers
+only to each literal minimax, **not** to the abstract policy or 5x9
+root. Simply fixing the tail while keeping this information loss is
+not enough. Next try recording the first invisible pair before a later
+B token, so a delayed but genuinely first B at row 6 is recognized.
+
+Checked `defend` under UBSan against `Game(5,9).exact` in both roles on
+the 202 positions from `sample(953,320,34)` with no previous win (128
+winning, 34 drawing and 40 losing from the mover's perspective). For
+coordinate boards `a,b` packed with stride 10, `defend(a,b,true)` must
+equal `score <= 0`, `defend(b,a,false)` must equal `score >= 0`.
+
+```sh
+g++ -O3 -Wall -Wextra -Werror -std=c++20 -DBOARD_HEIGHT=7 -DPIN_RACE -DMAX_RISE=2 -DTWO_EXTRA -DEXACT_TAIL frontier/rays.cpp -o ../../build/frontier/tail
+timeout 215 ../../build/frontier/tail -
+```

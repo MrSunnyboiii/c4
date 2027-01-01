@@ -57,8 +57,12 @@ visits / 560029846 probes). The full `K-rise3` declines (92127223 visits /
 probes); K-rise1 is only a diagnostic. Even the 5x9-only ceiling test
 K-two-extra declines (93407357 visits / 172242671 probes). **K-no-tail
 passes** (159686848 visits / 299392149 probes): do not use as proof!
-Next: test whether only post-exhaustion phase changes matter. See
-frontier.md for proof, limitations and commands.
+`K-exact-tail` instead solves every compatible physical suffix on a
+last-turn guard rejection, but still declines (91838077 visits /
+168982652 probes). Next: track first high pair ownership before the
+last turn; do not repeat any CSV rows. The literal `defend` subroutine
+matched coordinate minimax in both roles on 202 sampled 5x9 positions
+with up to 11 holes (UBSan). See frontier.md for proof and commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

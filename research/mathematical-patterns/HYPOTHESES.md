@@ -52,3 +52,7 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   B support certain even when an unconditional B claim would be unsafe.
   Both column parity classes separately admit draws from 5x7; combining
   them introduces new diagonals. See [theorem J](frontier.md).
+* K **blocked**. With all columns extensible, pins repair the row-7
+  obligations but not row 8. Omitting the final high attacks on actual
+  5x9 passes; literal minimax over all compatible last-turn suffixes
+  does not. Keep more information *before* the final virtual turn.

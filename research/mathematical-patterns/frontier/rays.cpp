@@ -17,7 +17,6 @@ constexpr Bits bit(int x, int y) { return Bits{1} << (x*R+y); }
 constexpr Bits bottom = bit(0,0) | bit(1,0) | bit(2,0) | bit(3,0) | bit(4,0);
 constexpr Bits tokens = bottom << T, headers = tokens << 1;
 constexpr Bits low = tokens-bottom, board = headers-bottom;
-constexpr int directions[] = {1,R,R+1,R-1};
 #ifdef EXTEND
 #define SPACED
 static_assert(EXTEND > 0 && EXTEND < (1<<W) && !(EXTEND & (EXTEND<<1)));
@@ -54,14 +53,56 @@ constexpr Bits attack_zone = board;
 constexpr Bits attack_zone = low;
 #endif
 
-bool won(Bits p, Bits zone = low) {
-    p &= zone;
-    for (int d : directions) {
+template<int Stride>
+bool four(Bits p) {
+    for (int d : {1,Stride,Stride+1,Stride-1}) {
         Bits pairs = p & (p >> d);
         if (pairs & (pairs >> (2*d))) return true;
     }
     return false;
 }
+
+bool won(Bits p, Bits zone = low) { return four<R>(p & zone); }
+
+#ifdef EXACT_TAIL
+#if !defined(TWO_EXTRA) || !defined(PIN_RACE) || defined(OMIT_TAIL)
+#error "EXACT_TAIL requires the two-extra-row pinned model"
+#endif
+static_assert(H == 7);
+constexpr int S = H+3;
+constexpr Bits floor9 = (Bits{1} << (S*W)) / ((Bits{1} << S)-1);
+constexpr Bits board9 = (floor9 << (H+2))-floor9;
+
+// At most eleven actual holes. B may now use the entire visible board.
+bool defend(Bits a, Bits b, bool attack) {
+    Bits moves = ((a|b)+floor9) & board9;
+    if (!moves) return true;
+    for (Bits m=moves; m; m &= m-1)
+        if (four<S>((attack ? a : b) | (m & -m))) return !attack;
+    for (Bits m=moves; m; m &= m-1) {
+        Bits stone = m & -m;
+        if (attack && !defend(a|stone,b,false)) return false;
+        if (!attack && defend(a,b|stone,true)) return true;
+    }
+    return attack;
+}
+
+bool tail(Bits a, Bits b, Bits pins, int x=0, Bits u=0, Bits v=0) {
+    if (x==W) return four<S>(v) || (!four<S>(u) && defend(u,v,true));
+    const Bits t = bit(x,T), real = Bits{1} << (x*S+T);
+    Bits col = t-bit(x,0);
+    u |= (a & col) << (2*x);
+    v |= (b & col) << (2*x);
+    auto next = [&](Bits first, Bits second) {
+        return tail(a,b,pins,x+1,u | (first*real),v | (second*real));
+    };
+    // Masks from row T upward: A token ABA; B token B.., BAB or ABB;
+    // unspent token ... or AB. (Pinned B excludes ABB.)
+    if (a & t) return next(5,2);
+    if (b & t) return next(0,1) && next(2,5) && ((pins & t) || next(1,6));
+    return next(0,0) && next(1,2);
+}
+#endif
 
 struct Target {
     Bits need{}, ready{}, odd{}, even{}, start{};
@@ -190,6 +231,12 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
         ++visits;
     }
     if (danger(a,b,pinned)) {
+#ifdef EXACT_TAIL
+        if (std::popcount(board & ~(a|b))==1 && tail(a,b,pinned)) {
+            slot = key | success;
+            return true;
+        }
+#endif
         slot = key;
         return false;
     }

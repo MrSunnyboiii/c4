@@ -26,3 +26,7 @@
   test. Neither the low-only game nor the finite game with all A attacks
   but no B top wins explains this failure: both controls pass. See
   [frontier.md](frontier.md) before designing another lifting guard.
+* K's exact physical minimax at the last virtual turn does not cure
+  uncertainty about the earlier history on 5x9. The version omitting
+  above-ceiling checks altogether at that turn passes but is unsound
+  as a certificate. Do not mistake either result for a solved root.
