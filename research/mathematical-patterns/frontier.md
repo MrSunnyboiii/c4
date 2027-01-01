@@ -185,3 +185,12 @@ One cannot attribute this to any individual diagonal yet. `MAX_RISE=0`
 is `SATURATE`; `3` restores the entire causal guard. These diagnostics
 are not claims of forced wins. Notably, the four row-7 endpoints are
 columns 0,1,3,4, **never the center**.
+
+## J. Separated extensions
+
+What if only nonadjacent columns grow? With columns 0,2,4 extensible,
+only two nonvertical lines can rise past row 6. Each ends at row 7 on
+one edge and needs a real A token at row 6 in the adjacent short column.
+Keep exact top colors in short columns and treat every pinned B token
+as real. `-DSPACED` rejects any such line when its endpoint column has
+a virtual B token; the first `J-024` trial declined in 11.90 s.

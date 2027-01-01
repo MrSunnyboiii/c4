@@ -41,8 +41,9 @@ lift to H >= 9. Preserve the finite witness; no need to repeat synthesis.
 visits / 897591643 probes). Even charging A all unpinned ready row-6
 cells together is insufficient for rejection. `I-rise1` adds just the
 four diagonals topping out at row 7 and **declines** (227953542 visits /
-481979666 probes). No certified taller-board defense yet. Next: test a
-lift with only column 2 extended: it cannot be a diagonal endpoint.
+481979666 probes). J-024 (extension only of 0,2,4; two surviving row-7
+diagonals) declined in 84118406 visits. Next: allow the conditional
+earlier B win at each endpoint, then test the center if needed.
 See frontier.md for commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

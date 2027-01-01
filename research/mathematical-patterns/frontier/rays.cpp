@@ -18,6 +18,14 @@ constexpr Bits bottom = bit(0,0) | bit(1,0) | bit(2,0) | bit(3,0) | bit(4,0);
 constexpr Bits tokens = bottom << T, headers = tokens << 1;
 constexpr Bits low = tokens-bottom, board = headers-bottom;
 constexpr int directions[] = {1,R,R+1,R-1};
+#ifdef SPACED
+// Only columns 0,2,4 can grow. Row T+1 can finish a diagonal at 0 or 4.
+constexpr Bits elastic = bit(0,T) | bit(2,T) | bit(4,T);
+constexpr Bits left = bit(1,T) | bit(2,T-1) | bit(3,T-2);
+constexpr Bits right = bit(3,T) | bit(2,T-1) | bit(1,T-2);
+#else
+constexpr Bits elastic = tokens;
+#endif
 #if defined(SATURATE)
 #define MAX_RISE 0
 #endif
@@ -94,6 +102,12 @@ void initialize() {
 
 bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     if constexpr (!rays) return false;
+#ifdef SPACED
+    Bits hidden = (((a|b) & ~drop) << 1) & elastic & ~pinned;
+    return won(a | hidden, board) ||
+           ((b & bit(0,T)) && (a & left) == left) ||
+           ((b & bit(4,T)) && (a & right) == right);
+#endif
 #ifdef MAX_RISE
     // Before A's drop, every unpinned open frontier may hide an AB pair.
     Bits ready = ((a|b) & ~drop) << 1;
@@ -142,13 +156,25 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
         return false;
     }
     Bits moves = tops & board;
+#ifdef SPACED
+    // Reject a winning attack before spending time on other subtrees.
+    for (Bits m=moves; m; m &= m-1) {
+        Bits attack = m & -m;
+        if (danger(a|attack,b,pinned,attack)) {
+            slot = key;
+            return false;
+        }
+    }
+#endif
     for (Bits m=moves; m; m &= m-1) {
         Bits attack = m & -m;
         Bits next = a | attack;
+#ifndef SPACED
         if (won(next,attack_zone) || danger(next,b,pinned,attack)) {
             slot = key;
             return false;
         }
+#endif
         Bits answers = ((next|b)+bottom) & board;
         if (!answers) continue;
         bool found = false;
@@ -157,8 +183,12 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
             Bits reply = same ? same : rest & -rest;
             same = 0;
             rest ^= reply;
-            Bits pins = rays ? pinned | (reply & tokens & (attack << 1)) : 0;
+            Bits pins = rays ? pinned | (reply & elastic & (attack << 1)) : 0;
+#ifdef SPACED
+            bool win = won(b|reply,(board & ~elastic) | pins);
+#else
             bool win = won(b|reply);
+#endif
             if (win || safe(next,b|reply,pins)) {
                 if (emit) {
                     out << std::countr_zero(reply)/R;
