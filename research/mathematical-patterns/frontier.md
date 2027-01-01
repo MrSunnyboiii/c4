@@ -265,3 +265,12 @@ g++ -O3 -Wall -Wextra -Werror -std=c++20 -DBOARD_HEIGHT=7 -DEXTEND=21 frontier/r
 timeout 165 ../../build/frontier/j21 - ../../build/frontier/j21.txt
 cmp ../../build/frontier/j21.txt frontier/5x7-024.txt
 ```
+
+## K. Pinned supports on adjacent extensions
+
+Retain I's conditional support argument but include the known pins
+among real B stones, both when B can actually stop and when testing for
+a prior B four conditional on a high attack. `-DPIN_RACE -DMAX_RISE=1`
+passes on 5x7 empty in 51.42 s. Unlike the failed `I-rise1`, this
+credits B's guaranteed row-6 wins. Still a diagnostic: eight diagonal
+obligations remain unchecked.

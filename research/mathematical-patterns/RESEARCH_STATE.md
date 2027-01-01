@@ -49,8 +49,11 @@ augmented states with 10562 conditional race checks (spaced.jsonl).
 Starting at 5x7, independently add any even numbers of cells to columns
 0,2,4 OR to 1,3, leaving the opposite parity short. Empty and every x
 draw; for 024 the verified second moves in opening order are 0,2,2,2,4;
-for 13 they are 0,1,2,3,4. Cannot superpose the policies. Next: test
-conditional races with pinned supports on adjacent extensions. See
+for 13 they are 0,1,2,3,4. Cannot superpose the policies.
+**K-rise1 passes**: including pins among certain B stones repairs the
+four-diagonal obstruction even with all columns extensible (298990949
+visits / 560029846 probes). Next: run K with MAX_RISE=3 and export a
+stream if successful. Rise 1 is only a diagnostic. See
 frontier.md for proof, limitations and commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

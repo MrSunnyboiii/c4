@@ -37,6 +37,9 @@ constexpr Bits elastic = tokens;
 #ifdef MAX_RISE
 static_assert(MAX_RISE >= 0 && MAX_RISE <= 3);
 #endif
+#if defined(PIN_RACE) && !defined(MAX_RISE)
+#error "PIN_RACE requires MAX_RISE"
+#endif
 #if defined(LOW_ONLY) || defined(FINITE_ATTACK)
 constexpr bool rays = false;
 #else
@@ -95,6 +98,9 @@ void initialize() {
                     for (int i=0; i<4; ++i) {
                         int col=c+i*sx, row=r+i*sy;
                         if (row<T) m |= bit(col,row);
+#ifdef PIN_RACE
+                        else if (row==T && !(supports & high(col,row))) m |= bit(col,row);
+#endif
                         else above |= high(col,row);
                     }
                     if (above && !(above & ~supports) && !(m & q.need)) q.races.push_back(m);
@@ -136,8 +142,13 @@ bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
         if (drop & q.ready) continue;
 #endif
         if ((q.odd & ~b) || (pinned & (last ? q.start : q.even))) continue;
+#ifdef PIN_RACE
+        Bits certain = (b & low) | pinned;
+#else
+        Bits certain = b;
+#endif
         bool lost = false;
-        for (Bits m : q.races) if (!(m & ~b)) {
+        for (Bits m : q.races) if (!(m & ~certain)) {
             lost = true;
             break;
         }
@@ -170,7 +181,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
         return false;
     }
     Bits moves = tops & board;
-#ifdef SPACED
+#if defined(SPACED) || defined(PIN_RACE)
     // Reject a winning attack before spending time on other subtrees.
     for (Bits m=moves; m; m &= m-1) {
         Bits attack = m & -m;
@@ -183,7 +194,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
     for (Bits m=moves; m; m &= m-1) {
         Bits attack = m & -m;
         Bits next = a | attack;
-#ifndef SPACED
+#if !defined(SPACED) && !defined(PIN_RACE)
         if (won(next,attack_zone) || danger(next,b,pinned,attack)) {
             slot = key;
             return false;
@@ -198,7 +209,7 @@ bool safe(Bits a, Bits b, Bits pinned, bool emit = false) {
             same = 0;
             rest ^= reply;
             Bits pins = rays ? pinned | (reply & elastic & (attack << 1)) : 0;
-#ifdef SPACED
+#if defined(SPACED) || defined(PIN_RACE)
             bool win = won(b|reply,(board & ~elastic) | pins);
 #else
             bool win = won(b|reply);
