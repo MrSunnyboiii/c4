@@ -39,9 +39,11 @@ lift to H >= 9. Preserve the finite witness; no need to repeat synthesis.
 
 **Isolation after `34b70ef`**: the I-saturate diagnostic passes (411686317
 visits / 897591643 probes). Even charging A all unpinned ready row-6
-cells together is insufficient for rejection. The 12 diagonals going
-above row 6 must matter. Next: add the four reaching row 7 first.
-No certified taller-board defense yet. See frontier.md for commands.
+cells together is insufficient for rejection. `I-rise1` adds just the
+four diagonals topping out at row 7 and **declines** (227953542 visits /
+481979666 probes). No certified taller-board defense yet. Next: test a
+lift with only column 2 extended: it cannot be a diagonal endpoint.
+See frontier.md for commands.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

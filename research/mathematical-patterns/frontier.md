@@ -176,3 +176,12 @@ see `I-saturate` in rays.csv). Compared with `I-causal` this leaves
 **twelve** additional diagonal guards (four each topping out at 7, 8
 and 9). At least one matters to rejection. This is a synthesis result
 for a subset of obligations, not evidence of safety above that subset.
+
+`-DMAX_RISE=1` restores just the **four** diagonals with rows 4,5,6,7,
+retaining the row-7 parity requirement (a B token in its column) and
+the earlier B support races. `I-rise1` **declines** (39.59 s). Thus
+even deleting every attack reaching row 8 or higher does not repair I.
+One cannot attribute this to any individual diagonal yet. `MAX_RISE=0`
+is `SATURATE`; `3` restores the entire causal guard. These diagnostics
+are not claims of forced wins. Notably, the four row-7 endpoints are
+columns 0,1,3,4, **never the center**.

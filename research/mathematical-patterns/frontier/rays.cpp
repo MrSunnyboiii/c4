@@ -18,6 +18,12 @@ constexpr Bits bottom = bit(0,0) | bit(1,0) | bit(2,0) | bit(3,0) | bit(4,0);
 constexpr Bits tokens = bottom << T, headers = tokens << 1;
 constexpr Bits low = tokens-bottom, board = headers-bottom;
 constexpr int directions[] = {1,R,R+1,R-1};
+#if defined(SATURATE)
+#define MAX_RISE 0
+#endif
+#ifdef MAX_RISE
+static_assert(MAX_RISE >= 0 && MAX_RISE <= 3);
+#endif
 #if defined(LOW_ONLY) || defined(FINITE_ATTACK)
 constexpr bool rays = false;
 #else
@@ -50,6 +56,10 @@ void initialize() {
     for (auto [dx,dy] : {std::pair{0,1}, {1,0}, {1,1}, {1,-1}}) {
         for (int x=0; x+3*dx<W; ++x) for (int y=0; y<=T+3; ++y) {
             if (y+3*dy < 0 || y+3*dy > T+3) continue;
+#ifdef MAX_RISE
+            int rise = (dy > 0 ? y+3*dy : y) - T;
+            if (!dx || rise <= 0 || rise > MAX_RISE) continue;
+#endif
             Target q;
             Bits supports = 0;
             for (int k=0; k<4; ++k) {
@@ -84,10 +94,10 @@ void initialize() {
 
 bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     if constexpr (!rays) return false;
-#ifdef SATURATE
+#ifdef MAX_RISE
     // Before A's drop, every unpinned open frontier may hide an AB pair.
     Bits ready = ((a|b) & ~drop) << 1;
-    return won((a & low) | (ready & tokens & ~pinned), board);
+    if (won((a & low) | (ready & tokens & ~pinned), board)) return true;
 #endif
     bool last = std::popcount(board & ~(a|b)) <= 1;
     for (const auto &q : targets) {
