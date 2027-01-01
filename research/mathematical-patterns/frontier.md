@@ -1,5 +1,9 @@
 # Series 2: lifting five-column strategies
 
+For the subsequent resolution of the rectangular empty-board question
+see [series 3](visible.md). The historical failed controls below are
+retained to distinguish those restrictions from real game outcomes.
+
 ## H. Test a dangerous frontier, not a blanket reply requirement
 
 Starting point: [G](proofs.md#g-pumping-the-ceiling-of-a-dynamic-policy).

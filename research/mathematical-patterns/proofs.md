@@ -212,3 +212,10 @@ proves finite 5x7 draws (empty, x and xx), and proves draws from
 empty and x when either parity of columns is independently extended
 by even amounts. The two sets of extensions cannot be inferred to
 compose. See [reproduction](reproduction.md#five-column-frontier-certificates).
+
+[Series 3](visible.md) instead exposes the first pair. The compressed
+state needs no color on spent tokens; a seal can replace a whole
+subtree by unconditional follow. Together the L and M base strategies,
+earlier opposite bounds and small finite witnesses prove the empty
+draw on **every 5xH, H >= 4**. See the [case table](visible.md#closing-the-small-bases)
+and [proof replay](reproduction.md#all-height-five-column-theorem).

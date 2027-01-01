@@ -78,9 +78,15 @@ table. See the [proofs](proofs.md), [prior art and counts](DISCOVERIES.md),
   and endings the combination saved 36.7% of calls over pairing but took
   17.46 vs 17.38 ms. Some roots got worse. No broad speedup follows.
 
-**Keep production unchanged.** The highest-confidence candidate for a
-separate production review is the four-column opening theorem, gated to
-the exact histories proved. For deeper play investigate the ceiling filter
+* [Five-column measurements](BENCHMARKS.md#series-3-proof-based-opening-queries):
+  empty 5x9 falls from 33,419,407 pairing calls to **zero** via the
+  opt-in theorem check. This is an opening result, not a midgame speedup.
+  Separately the two proof-search reductions save 23.2% of memo misses
+  on three measured subtrees. [Replay all bounds](reproduction.md#all-height-five-column-theorem).
+
+**Keep production unchanged.** Review the four- and five-column
+opening theorems separately, gated to the exact histories proved.
+For deeper play investigate the ceiling filter
 and debt bound independently before enabling the general combination.
 No new persistent table, change to cancellation, TT identity or move
 validation is needed for C-F. Measurements are native, one worker only.

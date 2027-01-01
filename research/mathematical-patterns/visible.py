@@ -26,6 +26,7 @@ def verify(prefix, stream, h=9, last_only=False):
     lines = [m & low for dx,dy,x,y,m in Game(w,h+2).lines if dx and m & low]
     choices = iter(stream)
     seen = set()
+    first = {}
     attacks = replies = seals = wins = 0
 
     def visit(a,b,used):
@@ -43,7 +44,7 @@ def verify(prefix, stream, h=9, last_only=False):
             attack = a | (q & low)
             assert not game.won(attack), (key,x)
             check(attack,b,q)
-            if sealed or used|q == game.full:
+            if sealed or (used|q) == game.full:
                 continue
             answers = dict(game.moves(used|q))
             if any(game.won(b | (r & low)) for r in answers.values()):
@@ -52,15 +53,18 @@ def verify(prefix, stream, h=9, last_only=False):
             c = int(next(choices))
             replies += 1
             assert c in answers and (not start <= (q.bit_length()-1)//w < h-1 or c == x)
+            if used == root:
+                first[x] = c
             r = answers[c]
             visit(attack,b | (r & low),used|q|r)
 
     a,b = game.replay(prefix)
-    visit(a,b,a|b)
+    root = a|b
+    visit(a,b,root)
     assert next(choices,None) is None
     game.won.cache_clear()
     return dict(prefix=prefix, follow=start, states=len(seen), attacks=attacks,
-                digits=replies, seals=seals, immediate=wins)
+                digits=replies, seals=seals, immediate=wins, root_replies=first)
 
 
 if __name__ == "__main__":

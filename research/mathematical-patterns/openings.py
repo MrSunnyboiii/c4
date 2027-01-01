@@ -40,9 +40,7 @@ def certified(h):
     elif h == 6:
         lower = {"0":replies(finite,6,"0")}
     else:
-        # M8 has no immediate win or seal at its root, so digit 0 answers attack 0.
-        with (HERE/"visible/8-0.txt").open() as f:
-            lower = {"0":{"0":int(f.read(1))}}
+        lower = {"0":json.loads((HERE/"visible/8-0.json").read_text())["root_replies"]}
 
     for x, moves in lower.items():
         y = str(upper[x])

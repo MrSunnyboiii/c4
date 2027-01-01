@@ -135,7 +135,7 @@ median `negamax` calls / ms, except shortcut hits shown in ns:
 
 71 processes including five timeouts. Completed scores match (zero
 except +2 for the player to move at the 5x8 miss). The miss adds
-0.14 ms in these medians, below a useful timing distinction. Warm hits
+about 0.13 ms in these medians, below a useful timing distinction. Warm hits
 were 20-30 ns median vs 0.11-0.19 ms for completed controls (zero warm
 recursive calls in all arms). Times this small include clock noise:
 the meaningful difference is **elimination of the search**, not a
@@ -164,6 +164,6 @@ Misses including replacements / median process ms including table setup:
 | M8 `002` | 916302 / 394.43 | 822070 / 376.57 | 847142 / 389.77 | 764881 / 375.61 |
 
 Together: 6,621,660 to 5,087,031 misses (23.2% fewer), 11,315,216
-to 8,433,315 probes, 1890.19 to 1641.48 ms summed medians (13.2%
+to 8,433,315 probes, 1890.18 to 1641.49 ms summed medians (13.2%
 less). These are effects on this restricted AND/OR synthesis, not a
 license to omit top colors in ordinary Connect Four or a production TT.

@@ -33,6 +33,7 @@ constexpr Bits inner = (middle << R) | (middle >> R);
 constexpr Bits pass = Bits{1} << 63;
 constexpr Bits key_mask = (Bits{1} << (R*W))-1;
 constexpr Bits max_cost = (pass-1) >> (R*W);
+constexpr int index_bits = 25;
 
 Bits first(Bits m) { return m & -m; }
 Bits preferred(Bits m) {
@@ -76,7 +77,7 @@ bool safe(Bits a, Bits b, Bits used, bool emit = false) {
     Bits tops = used + bottom, moves = tops & board;
     Bits key = a | tops;
     a &= low; // token colors never enter either win predicate
-    auto &e = table[(key * 0x9e3779b97f4a7c15ULL) >> 39];
+    auto &e = table[(key * 0x9e3779b97f4a7c15ULL) >> (64-index_bits)];
     if (emit) {
         if (!emitted.insert(key).second) return true;
     } else {
@@ -150,7 +151,8 @@ int main(int argc, char **argv) {
     if (argc == 3) throw std::invalid_argument("ablation builds do not emit proof streams");
 #endif
     std::string s = argv[1];
-    if ((W*H-s.size())%2 != 1) throw std::invalid_argument("expected odd remaining capacity");
+    if (s.empty() || s.size() >= W*H || (W*H-s.size())%2 != 1)
+        throw std::invalid_argument("expected a nonempty prefix leaving odd capacity");
     init_frontier();
     Bits a=0,b=0;
     for (char c : s) {
@@ -161,7 +163,7 @@ int main(int argc, char **argv) {
         a |= m;
         std::swap(a,b);
     }
-    table.resize(1<<25);
+    table.resize(1<<index_bits);
     bool ok = safe(a,b,a|b);
     std::cout << s << ',' << ok << ',' << visits << ',' << probes << ',' << seals << std::endl;
     if (ok && argc == 3) {

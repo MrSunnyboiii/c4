@@ -38,11 +38,9 @@ region now always owns row 6, even on a delayed reply. The state and
 any witness must distinguish all these cases. A negative synthesis
 will not imply a forced loss.
 
-Try empty 5x9 with mandatory follow at 6,7, then relax row 6 if needed.
-The older G failure on 5x9 mandated replies starting at **4**; do not
-repeat it. Use the H crossing test at 8 and exact keys, with one
-independent synthesis unit per opening up to reflection. Keep the
-production solver, previous benchmarks and certificates unchanged.
+The older G failure on 5x9 mandated replies starting at **4**. L
+instead uses the H crossing test at 8 and exact keys, with one
+independent synthesis unit per opening and response up to reflection.
 
 ### Center checkpoint
 
@@ -192,8 +190,7 @@ third move also attains zero. For example, at odd heights >=9, `1` is
 answered by `2`, and `12` by `2` from H's `1` policy. At height 5,
 reflect the finite `0` defense to get a symmetric recommendation for
 `4`; the stored stream need not itself choose symmetrically. At even
-heights >=8 the first digit of M8 answers `00`: no immediate win,
-seal or full board at the first attack, which is column 0.
+heights >=8 M8's verified root response to `0` gives `002`.
 
 The function requires no search, TT, board-sized allocation, stream
 load or initialization. It is used only in the `five` mode of the
@@ -211,6 +208,7 @@ python3 build.py master 5x4 5x5 5x6 5x7 5x8 5x9 5x10 5x12
 python3 build.py lab 5x5 5x7 5x8 5x9 5x10 5x12
 python3 openings.py
 python3 openings.py --measure visible/timing.jsonl
+python3 openings.py --ablate visible/ablation.jsonl
 ```
 
 One JSONL row per fresh process including cold and warm results or an
