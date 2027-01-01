@@ -15,7 +15,11 @@ cells plus a row-8 token. Record the real first pair in the ordinary
 colored position instead of maintaining a separate history bit. Test
 same-column answers at rows 6,7, except immediate counted defender wins.
 Use H's crossing guard at 8 and check every attack independently before
-claiming any result. [Series 3 plan and checkpoints](visible.md).
+claiming any result. L passed synthesis at `22` (16181957 visits).
+`python3 visible.py 22` verified 196953 digits and 384670 attacks.
+Together with H, the center opening and `22` now draw on every odd
+5xH from H=7. Next: test `11`, `00` separately.
+[Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch
 `research/ceiling-frontiers` from merged master

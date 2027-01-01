@@ -17,3 +17,61 @@ The older G failure on 5x9 mandated replies starting at **4**; do not
 repeat it. Use the H crossing test at 8 and exact keys, with one
 independent synthesis unit per opening up to reflection. Keep the
 production solver, previous benchmarks and certificates unchanged.
+
+### Center checkpoint
+
+`22` **passes**. The [stream](visible/22.txt) was independently
+checked on 113,221 A-turn positions, including 24,153 sealed states.
+Thus after center opening and same-column answer the second player
+can avoid loss at all odd heights >=9. With H's opposite bound and
+the finite height-7 result this proves draws at `2` and `22` for
+every odd height >=7. No conclusion yet about B against other openings.
+
+### Why the compressed witness suffices
+
+Apply [H's argument](frontier.md) with T=8, plus compulsory follow
+at row 6. On an A drop at 6 or 7 B must answer above **unless** B
+wins immediately in rows 0..7. Thus all real A stones at or above 8
+have B directly underneath. The pre-turn and on-drop H checks still
+apply. The low board and token availability are enough: no test uses
+the color of a spent token. If A consumed one, the real column is full;
+if B consumed it, there may be extra AB pairs, already covered by H.
+The state is low A plus all five height headers; low B is determined.
+
+**Sealed continuation.** At an A turn let U be the bottom cells and
+the low cells directly above old A stones. If every nonvertical segment
+touching the low board and meeting U contains a low B, and A cannot win
+immediately below T, B may abandon the virtual policy and always follow
+above A when possible (otherwise make any legal drop). Indeed a putative
+nonvertical A four cannot touch U. Below T, its supports were old B
+or were empty: A occupying an empty support would have elicited B on
+the target. At or above T the same support property already holds by H
+and persists under follow. The four B supports win strictly earlier.
+A low vertical needs either an immediate win or two consecutive new A
+stones; the latter is impossible. A vertical reaching T is excluded by
+the high support property. This argument concerns real cells, not
+the colors of virtual tokens. For the seal one need only inspect
+segments through row T+2: higher ones cannot meet U.
+
+`visible.py` enumerates coordinate lines independently, checks H on
+entry and after each legal attack and rejects low A wins even at sealed
+states. Else, omit digits only for exhaustion or an available immediate
+low B win, checked by trying every legal reply. Read one B digit for
+each remaining attack in ascending-column DFS, expanding each exact
+state once. Require legal replies, mandatory follow, and exact stream
+length. The generator's move filters and cache are not trusted.
+
+```sh
+# From research/mathematical-patterns, assertions enabled
+python3 visible.py 22 | diff -u visible/22.json -
+mkdir -p ../../build/visible
+g++ -Wall -Wextra -Werror -O3 -std=c++20 visible.cpp -o ../../build/visible/L
+timeout 115 ../../build/visible/L 22 ../../build/visible/L22.txt
+cmp ../../build/visible/L22.txt visible/22.txt
+```
+
+One prefix per bounded checkpoint. [Synthesis rows](visible.csv)
+count cache misses (including re-expansions), total probes, and
+seal exits before extraction. Two exact 64-bit keys per bucket including
+result and replacement priority, 512 MiB total; one worker. First run:
+3.29 s for `22` including export, not a solver speed comparison.
