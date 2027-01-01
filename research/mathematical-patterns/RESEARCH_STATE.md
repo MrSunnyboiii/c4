@@ -27,8 +27,13 @@ commands and proof in visible.md. L8 declined `2` and `0` (536580 and
 6041948 visits). M8 declined `2` but **proved** `0`: replayed 1961305
 attacks and 1068029 replies. G's even upper also matched its recorded
 19331 replies. Thus empty 5xH draws for every H >=7, opening at an
-edge always suffices. Next: supply independent finite witnesses for
-the missing 5x4 bounds, 5x5 upper, and 5x6 lower (not new finite scores).
+edge always suffices. Generated finite witnesses for missing 5x4 bounds,
+5x5 upper and center, and 5x6 lower (not new finite scores).
+`python3 visible.py finite` matched 824249 replies. **Theorem:
+empty 5xH draws for every H >=4; every opening draws at every odd
+height >=5; an edge draws for every height >=5.** Use center at 4.
+Next: generalize the even center at H=10; isolate a research-only
+constant-size opening evaluator and check move values on the domain.
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch

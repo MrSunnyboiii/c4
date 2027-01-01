@@ -1,5 +1,11 @@
 # Series 3: making the first pair visible
 
+**Every empty 5xH board with H >= 4 draws.** An optimal opening
+is center for H=4 and either edge for H>=5. On **every odd H >= 5**
+every opening draws. This follows from the checked strategies below,
+not induction on a list of scores. The evidence is independent of the
+queried height. Same-column answers are not assumed optimal in general.
+
 ## L. Promote the first pair to the colored board
 
 **Theorem. Every odd 5xH with H >= 7 draws from empty and after every
@@ -138,4 +144,35 @@ python3 visible.py --height 8 --last-only 0 | diff -u visible/8-0.json -
 g++ -Wall -Wextra -Werror -O3 -std=c++20 -DBOARD_HEIGHT=8 -DLAST_ONLY visible.cpp -o ../../build/visible/M8
 timeout 100 ../../build/visible/M8 0 ../../build/visible/M8-0.txt
 cmp ../../build/visible/M8-0.txt visible/8-0.txt
+```
+
+## Closing the small bases
+
+The original finite scores were known. To make both bounds independently
+checkable, [five small finite streams](visible/finite.jsonl) add only
+the missing witnesses. These are ordinary complete-attack strategies;
+there is **no** extension argument from a finite-only stream.
+
+| Height | B defense from empty (second player) | B defense after an opening (first player) |
+|---|---|---|
+| 4 | finite `-` | finite `2` |
+| 5 | finite `-` | H after `0`,`1` and mirrors; finite `2` |
+| 6 | G from height 6 | finite `0` and mirror |
+| 7 | series 2 finite `-` | H for every opening |
+| odd >=9 | L after selecting a response to x | H for every opening |
+| even >=8 | G from height 6 | M after `0` and mirror |
+
+At each height the second player has a defense against **every**
+first move; the first player has at least one opening safe against
+**every** reply. Neither can force a win. The score is zero at empty,
+at each indicated nonlosing opening and after the corresponding
+certified reply. G, H and the finite height-seven stream are from
+[proofs.md](proofs.md) and [frontier.md](frontier.md).
+
+```sh
+python3 visible.py finite | diff -u visible/finite.jsonl -
+# Optional regeneration; use each height and prefix in visible/finite.csv.
+g++ -O3 -std=c++20 -Wall -Wextra -Werror -DBOARD_WIDTH=5 -DBOARD_HEIGHT=6 -DFINITE_ONLY lift.cpp -o ../../build/visible/finite6
+../../build/visible/finite6 0 ../../build/visible/finite-6-0.txt
+cmp ../../build/visible/finite-6-0.txt visible/finite-6-0.txt
 ```

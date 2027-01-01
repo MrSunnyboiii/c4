@@ -3,6 +3,14 @@ import argparse
 import json
 from pathlib import Path
 from frontier import Game, HERE, guard
+from verify import verify as finite_verify
+
+
+def finite():
+    for h,prefix in [(4,"-"),(4,"2"),(5,"-"),(5,"2"),(6,"0")]:
+        name = "empty" if prefix == "-" else prefix
+        path = HERE/"visible"/f"finite-{h}-{name}.txt"
+        yield finite_verify(5,h,True,prefix,path.read_text().strip())
 
 
 def verify(prefix, stream, h=9, last_only=False):
@@ -59,9 +67,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--height",type=int,default=9)
     parser.add_argument("--last-only",action="store_true")
-    parser.add_argument("prefix")
+    parser.add_argument("prefix",help="one or two columns; use 'finite' to check the small bases")
     parser.add_argument("path",type=Path,nargs="?")
     args = parser.parse_args()
+    if not __debug__:
+        raise RuntimeError("proof replay requires assertions")
+    if args.prefix == "finite":
+        for result in finite():
+            print(json.dumps(result),flush=True)
+        raise SystemExit
     name = args.prefix if args.height == 9 else f"{args.height}-{args.prefix}"
     path = args.path or HERE/"visible"/f"{name}.txt"
     print(json.dumps(verify(args.prefix,path.read_text().strip(),args.height,args.last_only)))

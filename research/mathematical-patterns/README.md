@@ -22,8 +22,9 @@ the size of the required evidence does not grow with H. The same argument
 works with independent even increases of the four column heights from
 the 7 or 8 base.
 
-**Five columns:** [every odd H >= 7 draws from empty and after every
-opening](visible.md). At H >= 9 answer openings 0,1,2,3,4 respectively
+**Five columns:** [every empty 5xH draws for H >= 4](visible.md).
+Open center at height 4, or either edge at any height >= 5. On every
+odd H >= 5 **all** openings draw. At odd H >= 9 answer 0,1,2,3,4 respectively
 with 0,2,2,2,4. These are verified drawing replies, not a claim that
 they are unique. On **5x7**, empty, each opening
 and each same-column response are draws. [Series 2](frontier.md)

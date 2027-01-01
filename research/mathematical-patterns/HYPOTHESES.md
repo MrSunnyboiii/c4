@@ -34,9 +34,8 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   replies below the band. Memo size can grow exponentially with width/K.
   A low attack near the ceiling could break lifting: require four rows
   of separation and never rely on a virtual top win.
-* **Open**: empty 5xH always draws. K=2 and 4 do not supply the odd
-  upper bound, nor does K=3 give an even lower bound. A failed synthesis
-  result only excludes that restricted response class.
+* **Resolved by L/M and small witnesses**: empty 5xH always draws
+  for H >= 4. G alone did not supply both bounds.
 * H **proved, measured**. G forces three rows of replies solely because of
   crossing diagonals. Keep the last low row forced and test the actual
   crossing obligations at their activation instead. Sufficient for the
