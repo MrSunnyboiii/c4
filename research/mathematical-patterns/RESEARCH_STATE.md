@@ -33,8 +33,10 @@ edge always suffices. Generated finite witnesses for missing 5x4 bounds,
 empty 5xH draws for every H >=4; every opening draws at every odd
 height >=5; an edge draws for every height >=5.** Use center at 4.
 L10 and M10 declined center `2` in 110748204 and 266791748 visits.
-Do not infer a loss. Next: implement and measure a research-only
-constant-size opening evaluator and check move values on the domain.
+Do not infer a loss. `five.h` is implemented only for the opt-in native
+research probe. `python3 openings.py` checked 2080 dispatch cases and
+50 native positions including children through height eight. Next:
+`python3 openings.py --measure visible/timing.jsonl` (resumable).
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch

@@ -51,11 +51,11 @@ def cases(shape):
     g.won.cache_clear()
 
 
-def run(shape, arm, s, limit):
+def run(shape, arm, s, limit, *, command="bench"):
     mode, mask = ("profile",15) if arm == "profile" else ARMS[arm]
     start = time.monotonic()
     try:
-        p = subprocess.run([OUT / f"{shape}-{mode}", "bench", str(mask)], check=True,
+        p = subprocess.run([OUT / f"{shape}-{mode}", command, str(mask)], check=True,
                            input=s+"\n", text=True, stdout=subprocess.PIPE, timeout=limit)
     except subprocess.TimeoutExpired:
         return dict(status="timeout", process_s=time.monotonic()-start)

@@ -180,3 +180,38 @@ g++ -O3 -std=c++20 -Wall -Wextra -Werror -DBOARD_WIDTH=5 -DBOARD_HEIGHT=6 -DFINI
 ../../build/visible/finite6 0 ../../build/visible/finite-6-0.txt
 cmp ../../build/visible/finite-6-0.txt visible/finite-6-0.txt
 ```
+
+## Constant-size opening rule
+
+`five.h` takes height and a history, not a TT entry. `-` denotes empty.
+For one drop use only openings where both sides have a verified nonloss
+policy. For two drops require **exactly** the recommended reply, then
+use the first player's strategy response to it. The second player's
+strategy already handles every continuation from that prefix. Thus this
+third move also attains zero. For example, at odd heights >=9, `1` is
+answered by `2`, and `12` by `2` from H's `1` policy. At height 5,
+reflect the finite `0` defense to get a symmetric recommendation for
+`4`; the stored stream need not itself choose symmetrically. At even
+heights >=8 the first digit of M8 answers `00`: no immediate win,
+seal or full board at the first attack, which is column 0.
+
+The function requires no search, TT, board-sized allocation, stream
+load or initialization. It is used only in the `five` mode of the
+isolated research probe after history validation. Anything outside
+this proved domain falls back to normal `score_move`, including `1`
+on 5x8. No change to the production solver, book or cancellation path.
+`openings.py` checks decisions against the verified streams' first
+choices on 2,080 combinations (heights 3..13, 1000000, 1000001;
+all histories through three drops and malformed inputs). It also
+checks the score of all recommended positions and children on heights
+4..8 (50 distinct native queries); tied move identities need not agree.
+
+```sh
+python3 build.py master 5x4 5x5 5x6 5x7 5x8 5x9 5x10 5x12
+python3 build.py lab 5x5 5x7 5x8 5x9 5x10 5x12
+python3 openings.py
+python3 openings.py --measure visible/timing.jsonl
+```
+
+One JSONL row per fresh process including cold and warm results or an
+explicit timeout. Use the same path to resume, a fresh path to replicate.

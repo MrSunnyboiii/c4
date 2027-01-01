@@ -1,5 +1,6 @@
 #include <sys/resource.h>
 #include <stdexcept>
+#include "five.h"
 
 static Position replay(const std::string &s) {
     Position p;
@@ -30,7 +31,7 @@ static void applications(const Position &p) {
 #endif
 
 int main(int argc, char **argv) {
-    if (argc != 3) throw std::invalid_argument("usage: probe <check|bench> <mask>");
+    if (argc != 3) throw std::invalid_argument("usage: probe <check|bench|five> <mask>");
     std::string mode(argv[1]);
     int flags = std::stoi(argv[2]);
 #ifdef C4_CAPPED_PAIRING
@@ -54,7 +55,8 @@ int main(int argc, char **argv) {
             std::cout << '\n';
             continue;
         }
-        if (mode != "bench") throw std::invalid_argument(mode);
+        if (mode != "bench" && mode != "five") throw std::invalid_argument(mode);
+        if (mode == "five" && BOARD_WIDTH != 5) throw std::invalid_argument("five columns required");
         int expected = 0;
         for (int warm : {0,1}) {
 #ifdef PROFILE_RULES
@@ -64,7 +66,8 @@ int main(int argc, char **argv) {
 #endif
             auto before = solver.get_merged_stats().get_num_nodes();
             start = Clock::now();
-            auto result = solver.score_move(p);
+            auto proof = mode == "five" ? five_draw(BOARD_HEIGHT,s) : std::nullopt;
+            auto result = proof ? Solver::ScoreMove{0,*proof,false} : solver.score_move(p);
             auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start).count();
             auto nodes = solver.get_merged_stats().get_num_nodes() - before;
             if (warm && result.score != expected) throw std::logic_error("warm score changed");
