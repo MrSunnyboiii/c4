@@ -1,6 +1,26 @@
 # Series 3: making the first pair visible
 
-## L. Promote the first pair to the colored board (in progress)
+## L. Promote the first pair to the colored board
+
+**Theorem. Every odd 5xH with H >= 7 draws from empty and after every
+opening.** At H=7 use the [finite defense](frontier.md). At H>=9 use
+the following three policies (columns numbered from zero):
+
+| Opening | B response | Strategy | A-turn states | A attacks |
+|---|---|---|---:|---:|
+| 0 or 4 | same | `00` or its reflection | 181669 | 626301 |
+| 1 or 3 | 2 | `12` or its reflection | 175423 | 590134 |
+| 2 | 2 | `22` | 113221 | 384670 |
+
+These give second-player nonloss **against every first move**. The
+[H policies](frontier.md) give first-player nonloss after **each**
+first move, hence after any legal response. Both bounds therefore meet
+at the empty root, at every x, and at the displayed two-move positions.
+The strong score there is exactly zero. No uniqueness is asserted.
+For H>=9 the same conclusions hold even with arbitrary independent
+even extensions of the height-9 columns: reflect a strategy on its
+uniform base **before** extending. No inference about mixed heights
+with some columns still at seven.
 
 [K](frontier.md#k-pinned-supports-on-adjacent-extensions) lost the
 distinction between B actually occupying row 6 and B consuming a token
@@ -33,6 +53,12 @@ every odd height >=7.
 draws on the same family. `11` **declined** (3.63 s), which says nothing
 about an optimal reply to `1`. All counts are native single-worker
 observations; `00` and `11` ran concurrently in separate processes.
+
+`12` **passes** (1.55 s including export) while `10` declined (3.24 s,
+separate concurrent process). Independently replayed all three successful
+streams: 470,313 states, 1,601,105 attacks and 815,986 explicit replies
+summed across prefixes. The proof does not rely on a failure of `11`
+or `10`. No need to test the other replies to prove nonloss.
 
 ### Why the compressed witness suffices
 
@@ -70,7 +96,8 @@ length. The generator's move filters and cache are not trusted.
 
 ```sh
 # From research/mathematical-patterns, assertions enabled
-python3 visible.py 22 | diff -u visible/22.json -
+set -eo pipefail
+for p in 00 12 22; do python3 visible.py "$p" | diff -u "visible/$p.json" -; done
 mkdir -p ../../build/visible
 g++ -Wall -Wextra -Werror -O3 -std=c++20 visible.cpp -o ../../build/visible/L
 timeout 115 ../../build/visible/L 22 ../../build/visible/L22.txt

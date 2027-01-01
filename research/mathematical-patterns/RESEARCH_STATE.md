@@ -19,7 +19,12 @@ claiming any result. L passed synthesis at `22` (16181957 visits).
 `python3 visible.py 22` verified 196953 digits and 384670 attacks.
 Together with H, the center opening and `22` now draw on every odd
 5xH from H=7. `00` independently passed (626301 attacks), `11`
-declined. Next: try remaining B answers after `1`, starting with `12`.
+declined. `12` passed (590134 attacks independently checked) and `10`
+declined. **Odd ladder closed**: empty and every x draw on every odd
+5xH from H=7. Use existing same-column defense for H=7 and L answers
+`02224` for H>=9. All three L witnesses passed on 1601105 attacks;
+commands and proof in visible.md. Next: try L for the missing even
+lower bound, starting after `2` or `0` at 5x8, without repeating G.
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch

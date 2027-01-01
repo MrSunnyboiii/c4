@@ -22,8 +22,10 @@ the size of the required evidence does not grow with H. The same argument
 works with independent even increases of the four column heights from
 the 7 or 8 base.
 
-**Five columns:** at odd H >= 7, the first player can avoid loss after
-**any** opening, including the center. On **5x7**, empty, each opening
+**Five columns:** [every odd H >= 7 draws from empty and after every
+opening](visible.md). At H >= 9 answer openings 0,1,2,3,4 respectively
+with 0,2,2,2,4. These are verified drawing replies, not a claim that
+they are unique. On **5x7**, empty, each opening
 and each same-column response are draws. [Series 2](frontier.md)
 includes a separately checkable finite defense (`python3 frontier.py
 --finite-attack`) that does not rely on top-row defender wins. Its

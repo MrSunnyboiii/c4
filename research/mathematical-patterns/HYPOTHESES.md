@@ -56,3 +56,7 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   obligations but not row 8. Omitting the final high attacks on actual
   5x9 passes; literal minimax over all compatible last-turn suffixes
   does not. Keep more information *before* the final virtual turn.
+* L **proved and replayed**. Promote the first hidden pair to the
+  colored position. An immediate follow above attacks in rows 6 and
+  7 plus the row-8 frontier test now suffices. Empty and all openings
+  on odd 5xH, H >= 7, draw. [Proof and witnesses](visible.md).
