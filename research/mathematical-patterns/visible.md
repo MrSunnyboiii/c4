@@ -109,3 +109,13 @@ count cache misses (including re-expansions), total probes, and
 seal exits before extraction. Two exact 64-bit keys per bucket including
 result and replacement priority, 512 MiB total; one worker. First run:
 3.29 s for `22` including export, not a solver speed comparison.
+
+## Even bases
+
+Use `-DBOARD_HEIGHT=8` (`L8`) or 10 (`L10`), with one opening digit:
+now B is the **first** player. L mandates follow at H-3,H-2.
+M adds `-DLAST_ONLY` to mandate only H-2, still using H's high guard.
+L8 declined `2` and `0`. The earlier G failures began at H-5; the
+earlier H search tested height 6, not 8. Use `--height 8` or `10` and
+for M `--last-only` in the coordinate reader. The CSV model `L`
+without a height denotes the original height-9 run.

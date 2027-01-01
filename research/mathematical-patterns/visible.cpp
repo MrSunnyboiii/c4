@@ -12,17 +12,27 @@
 
 namespace {
 using Bits = uint64_t;
-constexpr int W = 5, H = 9, R = H+1;
+#ifndef BOARD_HEIGHT
+#define BOARD_HEIGHT 9
+#endif
+constexpr int W = 5, H = BOARD_HEIGHT, R = H+1;
+static_assert(H >= 5 && H <= 10);
 constexpr Bits bit(int x, int y) { return Bits{1} << (x*R+y); }
 #include "frontier.h"
 
 constexpr Bits bottom = ((Bits{1} << (R*W))-1) / ((1<<R)-1);
 constexpr Bits tokens = bottom << T, low = tokens-bottom, board = (tokens<<1)-bottom;
-constexpr Bits follow = (bottom<<6) | (bottom<<7);
+#ifdef LAST_ONLY
+constexpr int start_follow = T-1;
+#else
+constexpr int start_follow = T-2;
+#endif
+constexpr Bits follow = tokens-(bottom<<start_follow);
 constexpr Bits middle = bit(2,H)-bit(2,0);
 constexpr Bits inner = (middle << R) | (middle >> R);
 constexpr Bits pass = Bits{1} << 63;
 constexpr Bits key_mask = (Bits{1} << (R*W))-1;
+constexpr Bits max_cost = (pass-1) >> (R*W);
 
 Bits first(Bits m) { return m & -m; }
 Bits preferred(Bits m) {
@@ -74,7 +84,7 @@ bool safe(Bits a, Bits b, Bits used, bool emit = false) {
     }
     uint64_t start = visits;
     auto finish = [&](bool ok) {
-        Bits cost = std::min<uint64_t>(8191,visits-start+1) << (R*W);
+        Bits cost = std::min(max_cost,visits-start+1) << (R*W);
         Bits record = key | cost | (ok ? pass : 0);
         if (cost >= (e.deep & ~(key_mask|pass))) std::swap(record,e.deep);
         e.recent = record;
@@ -127,15 +137,15 @@ bool safe(Bits a, Bits b, Bits used, bool emit = false) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2 || argc > 3) throw std::invalid_argument("even prefix, optional stream path");
+    if (argc < 2 || argc > 3) throw std::invalid_argument("prefix, optional stream path");
     std::string s = argv[1];
-    if (s.size()%2) throw std::invalid_argument("expected complete attack/reply rounds");
+    if ((W*H-s.size())%2 != 1) throw std::invalid_argument("expected odd remaining capacity");
     init_frontier();
     Bits a=0,b=0;
     for (char c : s) {
         int x = c-'0';
         if (x<0 || x>=W) throw std::invalid_argument("column");
-        Bits m = ((a|b)+bottom) & (bit(x,6)-bit(x,0));
+        Bits m = ((a|b)+bottom) & (bit(x,start_follow)-bit(x,0));
         if (!m || (m & threats(a))) throw std::invalid_argument("unsupported or terminal prefix");
         a |= m;
         std::swap(a,b);

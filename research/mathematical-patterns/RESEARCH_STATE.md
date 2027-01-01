@@ -23,8 +23,8 @@ declined. `12` passed (590134 attacks independently checked) and `10`
 declined. **Odd ladder closed**: empty and every x draw on every odd
 5xH from H=7. Use existing same-column defense for H=7 and L answers
 `02224` for H>=9. All three L witnesses passed on 1601105 attacks;
-commands and proof in visible.md. Next: try L for the missing even
-lower bound, starting after `2` or `0` at 5x8, without repeating G.
+commands and proof in visible.md. L8 declined `2` and `0` (536580 and
+6041948 visits). Next: `-DLAST_ONLY` with `-DBOARD_HEIGHT=8`, then L10.
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch

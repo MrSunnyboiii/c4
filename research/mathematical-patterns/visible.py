@@ -5,11 +5,12 @@ from pathlib import Path
 from frontier import Game, HERE, guard
 
 
-def verify(prefix, stream, start=6):
+def verify(prefix, stream, h=9, last_only=False):
     if not __debug__:
         raise RuntimeError("proof replay requires assertions")
-    assert len(prefix) == 2 and all(c in "01234" for c in prefix)
-    w, h = 5, 9
+    assert 5 <= h <= 10 and len(prefix) == 1+h%2 and all(c in "01234" for c in prefix)
+    w = 5
+    start = h-2 if last_only else h-3
     game = Game(w,h)
     check = guard(w,h)
     low = (1 << (w*(h-1)))-1
@@ -56,8 +57,11 @@ def verify(prefix, stream, start=6):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--height",type=int,default=9)
+    parser.add_argument("--last-only",action="store_true")
     parser.add_argument("prefix")
     parser.add_argument("path",type=Path,nargs="?")
     args = parser.parse_args()
-    path = args.path or HERE/"visible"/f"{args.prefix}.txt"
-    print(json.dumps(verify(args.prefix,path.read_text().strip())))
+    name = args.prefix if args.height == 9 else f"{args.height}-{args.prefix}"
+    path = args.path or HERE/"visible"/f"{name}.txt"
+    print(json.dumps(verify(args.prefix,path.read_text().strip(),args.height,args.last_only)))
