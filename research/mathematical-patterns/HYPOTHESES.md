@@ -60,3 +60,7 @@ All use mover-relative colors and remaining capacity. See [proofs](proofs.md).
   colored position. An immediate follow above attacks in rows 6 and
   7 plus the row-8 frontier test now suffices. Empty and all openings
   on odd 5xH, H >= 7, draw. [Proof and witnesses](visible.md).
+* M **proved and replayed**. At even height eight, relaxing only
+  row 5 relative to L8 permits an edge-opening nonloss. Together with
+  G this proves draws from empty, `0`, `4`, `00`, `44` on every even
+  height >= 8. The center test declined; not proof of loss.

@@ -119,3 +119,23 @@ L8 declined `2` and `0`. The earlier G failures began at H-5; the
 earlier H search tested height 6, not 8. Use `--height 8` or `10` and
 for M `--last-only` in the coordinate reader. The CSV model `L`
 without a height denotes the original height-9 run.
+
+**Theorem M. Every even 5xH, H >= 8, draws from empty and after
+opening an edge.** M8 still declined `2` but passed `0` (6.41 s with
+export). Apply H's extension argument with T=7 and the seal proof
+above. B is now the **first** player, replying to every second-player
+move. The [stream](visible/8-0.txt) expands 598,587 states, with
+1,961,305 attacks, 1,068,029 explicit replies and 103,923 seals.
+This supplies first-player nonloss after `0` and by reflection `4`.
+G's already checked empty 5x6 policy proves second-player nonloss
+against all openings for all even H >= 6; it replies `0` to `0` and
+`4` to `4`. Thus `00` and `44` also draw. Both proofs allow independent
+even extensions from the height-eight base. The M8 failure at `2` is
+**not** evidence that center loses. Not every even opening draws.
+
+```sh
+python3 visible.py --height 8 --last-only 0 | diff -u visible/8-0.json -
+g++ -Wall -Wextra -Werror -O3 -std=c++20 -DBOARD_HEIGHT=8 -DLAST_ONLY visible.cpp -o ../../build/visible/M8
+timeout 100 ../../build/visible/M8 0 ../../build/visible/M8-0.txt
+cmp ../../build/visible/M8-0.txt visible/8-0.txt
+```

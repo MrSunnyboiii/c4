@@ -33,7 +33,10 @@ upper bound does **not** extend automatically to taller odd boards.
 [Theorem J](frontier.md#theorem-j-extend-either-parity-of-columns) proves
 draws from empty and each opening if any even numbers of cells are
 added independently to columns 0,2,4 **or** 1,3, not both sets at once.
-The even-height second-player nonloss is a separate result.
+At **even heights >= 8**, the new [edge-opening defense](visible.md#even-bases)
+meets the existing second-player upper bound. Thus empty, either edge
+opening and its same-column reply draw. This is not an all-openings
+claim on even boards.
 This research makes no claim of priority outside this repository.
 
 ## Other results

@@ -24,7 +24,11 @@ declined. **Odd ladder closed**: empty and every x draw on every odd
 5xH from H=7. Use existing same-column defense for H=7 and L answers
 `02224` for H>=9. All three L witnesses passed on 1601105 attacks;
 commands and proof in visible.md. L8 declined `2` and `0` (536580 and
-6041948 visits). Next: `-DLAST_ONLY` with `-DBOARD_HEIGHT=8`, then L10.
+6041948 visits). M8 declined `2` but **proved** `0`: replayed 1961305
+attacks and 1068029 replies. G's even upper also matched its recorded
+19331 replies. Thus empty 5xH draws for every H >=7, opening at an
+edge always suffices. Next: supply independent finite witnesses for
+the missing 5x4 bounds, 5x5 upper, and 5x6 lower (not new finite scores).
 [Series 3 plan and checkpoints](visible.md).
 
 **Series 2, five-column frontier synthesis.** Branch
