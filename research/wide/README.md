@@ -5,7 +5,8 @@ treated as a standalone board.** Four local heights plus the **total number of
 outside holes** reproduce the full policy's segment masks exactly at width 5.
 At width 7 this representation sometimes admits spurious attacks, but never
 misses a real one. `-DLOCAL_REPLY=ON` enables one experimental upper bound
-for widths 4-7 and heights 4-5. It is off by default. The original `FOUR_REPLY`,
+for widths 4-7 and heights 4-5, and for [width 5 at heights 6–8](../five/bench.md).
+It is off by default. The original `FOUR_REPLY`,
 TT key, move ordering, and definition of a strong score are unchanged.
 
 On the two held-out 7x5 openings it cut 17.8% of recursive nodes and 7.9%
