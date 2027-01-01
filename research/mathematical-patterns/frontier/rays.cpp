@@ -82,6 +82,11 @@ bool danger(Bits a, Bits b, Bits pinned, Bits drop = 0) {
     bool last = std::popcount(board & ~(a|b)) <= 1;
     for (const auto &q : targets) {
         if ((drop && !(q.need & drop)) || (q.need & ~a) || (q.ready & ~(a|b))) continue;
+#ifdef CAUSAL
+        // A high stone cannot predate the drop that first supports it.
+        // B may still pin that column before the next A turn.
+        if (drop & q.ready) continue;
+#endif
         if ((q.odd & ~b) || (pinned & (last ? q.start : q.even))) continue;
         bool lost = false;
         for (Bits m : q.races) if (!(m & ~b)) {

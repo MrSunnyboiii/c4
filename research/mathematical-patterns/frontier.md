@@ -102,3 +102,25 @@ visits / 793,868,504 probes (40.54 s observed, GCC 13.3). Thus rejection
 depends on the high guards, not a forced low-only attack against all
 free replies. This does not distinguish spurious guard failures from
 real high attacks, and supplies **no** nonloss certificate for real play.
+
+### Empty 5x7: causal parity retry
+
+At the check **on** a low A drop, high members of a completed attack
+would have to predate the drop. If the drop also supplies the last low
+support of a high member, gravity forbids that. This overlap occurs
+only for verticals. Skip just that target at that instant; the next A-turn
+check still rejects an unpinned triple unless B has won. This gives B
+the legal opportunity to pin (see [minimum example](COUNTEREXAMPLES.md)).
+No horizontal or diagonal test changes. Free replies, parity and the
+weaker final-turn guard are retained.
+
+```sh
+g++ -O3 -Wall -Wextra -Werror -std=c++20 -DCAUSAL -DBOARD_HEIGHT=7 frontier/rays.cpp -o ../../build/frontier/causal7
+timeout 150 ../../build/frontier/causal7 -
+../../build/frontier/causal7 00100102
+```
+
+`I-causal` still **declines** at the empty root (185,814,104 visits /
+389,891,829 probes, 35.90 s observed). No strategy to verify. The
+premature test is not the only obstruction. The historical default
+remains available to reproduce I.

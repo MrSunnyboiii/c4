@@ -22,9 +22,14 @@ parity-aware run was already complete and pushed, not interrupted.
 Do not repeat it. The next untested control `I-low` passed the empty
 root after 304929091 visits / 793868504 probes. With virtual tokens still
 playable, low lines alone do not refute B; high guards are essential to
-the rejection. This is **not** an upper bound for Connect Four. Next:
-isolate the responsible guard families on 5x7, keeping parity and free
-replies. See frontier.md for the exact command. No change to H's center
+the rejection. This is **not** an upper bound for Connect Four.
+
+**Parity retry after `01df642`**: `I-causal` restores all high goals
+but allows B to pin a newly supported vertical before treating it as
+a loss. The empty 5x7 still declined (185814104 visits / 389891829
+probes). No proof of loss, or second-player nonloss. Next: isolate the
+responsible guard families on 5x7, keeping parity and free
+replies. See frontier.md for the exact commands. No change to H's center
 opening guarantee or the original baselines.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,

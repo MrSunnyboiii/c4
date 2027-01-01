@@ -30,3 +30,13 @@ in [shortcuts.json](shortcuts.json)):
   every legal move scores -1. The promised horizontal and diagonal both
   need (0,3), zero-based. One unplayed pair can keep both incomplete.
   Disjoint packing gives the correct upper bound -1 here.
+
+**I, testing a vertical one turn too early (5x7).** After `00100102`,
+A plays `0`. Column 0 reads `ABBAAA.` bottom up. The absent seventh
+stone cannot already be A: B can still pin it with `0` (`ABBAAAB`).
+Neither move wins, checked by `pairing/oracle.py`. This is minimum ply
+for this error from empty: A at row 3 needs at least three previous
+drops, hence ply 5 or later; A at rows 4 and 5 takes until at least ply
+9. This refutes the local immediate danger, not the final policy result.
+Both builds decline this prefix, but I does so in one visit, I-causal
+after 11,705. See [frontier](frontier.md).
