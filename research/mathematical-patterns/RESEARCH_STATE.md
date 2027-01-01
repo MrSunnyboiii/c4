@@ -15,8 +15,17 @@ empty and 5x6 center/edge (frontier.csv). H synthesis passed 5x5 after
 0,1 and 5x7 after 2. `python3 frontier.py` independently verified all
 1,013,464 replies. Thus the center too guarantees first-player nonloss
 for all odd heights >=7. I (frontier/rays.cpp) declined 5x7 empty after
-119182271 visits and 5x6 center/edge. Next: test the optimistic relaxation
-that removes every high goal on both sides; no proof from that test.
+119182271 visits and 5x6 center/edge.
+
+**5x7 checkpoint, resumed from `c9b275c`**: the free-last-low-row
+parity-aware run was already complete and pushed, not interrupted.
+Do not repeat it. The next untested control `I-low` passed the empty
+root after 304929091 visits / 793868504 probes. With virtual tokens still
+playable, low lines alone do not refute B; high guards are essential to
+the rejection. This is **not** an upper bound for Connect Four. Next:
+isolate the responsible guard families on 5x7, keeping parity and free
+replies. See frontier.md for the exact command. No change to H's center
+opening guarantee or the original baselines.
 Notes and new results in [frontier.md](frontier.md). Research drivers only;
 no solver defaults, production files or API changes. Read all notes here,
 then check `git status -sb`, `git log -12 --oneline` and remote master.

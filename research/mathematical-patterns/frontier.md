@@ -80,5 +80,25 @@ visits count misses including replacements, not unique boards. Compile
 `g++ -O3 -std=c++20 -DBOARD_HEIGHT=7 frontier/rays.cpp -o ../../build/frontier/i7`,
 pass the history in [rays.csv](frontier/rays.csv). No new successful roots;
 do not use this exploratory model as a bound. Simple direct replacement
-causes major re-expansion on 5x7. Investigate what would happen even
-without high attacking goals before scaling the colored game.
+causes major re-expansion on 5x7.
+
+### Empty 5x7: low-only control
+
+The full free-reply test is already in `c9b275c` (decline, 119,182,271
+visits / 248,925,850 probes). Instead of repeating it, remove only the
+high attack tests. B wins were already restricted to low lines. Keep
+the seventh cell of **each** column as a playable token: this is not
+5x6. Pin history no longer affects the recurrence and can be omitted.
+From `research/mathematical-patterns`:
+
+```sh
+mkdir -p ../../build/frontier
+g++ -O3 -Wall -Wextra -Werror -std=c++20 -DLOW_ONLY -DBOARD_HEIGHT=7 frontier/rays.cpp -o ../../build/frontier/low7
+timeout 90 ../../build/frontier/low7 -
+```
+
+`I-low` **passes** in [rays.csv](frontier/rays.csv), 304,929,091
+visits / 793,868,504 probes (40.54 s observed, GCC 13.3). Thus rejection
+depends on the high guards, not a forced low-only attack against all
+free replies. This does not distinguish spurious guard failures from
+real high attacks, and supplies **no** nonloss certificate for real play.
